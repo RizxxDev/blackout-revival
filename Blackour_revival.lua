@@ -94,6 +94,52 @@ local ESP_COLORS = {
 	Objective = Color3.fromRGB(255, 155, 55),
 }
 
+local AimSuite = {
+	FOV_COLORS = {
+		["Ocean Blue"] = THEME.Accent,
+		["Purple"] = Color3.fromRGB(145, 95, 255),
+		["Red"] = THEME.Danger,
+		["Green"] = Color3.fromRGB(46, 196, 140),
+		["Yellow"] = Color3.fromRGB(245, 196, 65),
+		["White"] = Color3.fromRGB(255, 255, 255),
+		["Cyan"] = Color3.fromRGB(0, 220, 240),
+	},
+	Silent = {
+		IncludeAI = true,
+		AlwaysHit = false,
+		MaxDistance = 200,
+		HitChance = 100,
+		HookedBulletHandler = nil,
+		OrigFire = nil,
+		LockedTargetPart = nil,
+		LockedTargetModel = nil,
+		LockedTargetInFov = false,
+	},
+	Fov = {
+		Enabled = true,
+		Outline = true,
+		AutoAdjust = false,
+		LockCenter = false,
+		Filled = true,
+		Effects = true,
+		ColorName = "Ocean Blue",
+		Transparency = 20,
+		Thickness = 2,
+		Size = 150,
+		Gui = nil,
+		Circle = nil,
+		Stroke = nil,
+	},
+	Whitelist = {
+		Enabled = true,
+		AutoFriends = false,
+		Entries = {},
+		FriendCache = {},
+		Dropdown = nil,
+		StatusLabel = nil,
+	},
+}
+
 local BUSY_TASK_LOCKS = {
 	Reloading = true,
 	Healing = true,
@@ -206,13 +252,13 @@ local MeleeSwingInFlight = false
 local MeleeBackoffUntil = 0
 
 local AutoAimEnabled = false
-local AutoAimMode = "Hold RMB"
+local AutoAimMode = "Silent Aim"
 local AimTargetPart = "Head"
 local TargetPriority = "Nearest"
-local WallCheckEnabled = true
+local WallCheckEnabled = false
 local RespectBlockAimTag = true
-local AimFov = 220
-local AimSmoothness = 0.35
+local AimFov = 150
+local AimSmoothness = 3
 
 local StraightBulletEnabled = false
 
@@ -296,6 +342,7 @@ local LastStatusRender = ""
 local UIState = {
 	ScreenGui = nil,
 	NotifGui = nil,
+	FovGui = nil,
 	WindowAPI = nil,
 	Notifikasi = nil,
 	CapturingKeybind = false,
@@ -752,6 +799,23 @@ local function getAimPartForModel(model, preferredPartName)
 	if not model then
 		return nil
 	end
+	if preferredPartName == "Random" then
+		local pool = {}
+		for _, pName in ipairs({ "Head", "UpperTorso", "Torso", "HumanoidRootPart" }) do
+			local candidate = model:FindFirstChild(pName)
+			if candidate and candidate:IsA("BasePart") then
+				table.insert(pool, candidate)
+			end
+		end
+		if #pool > 0 then
+			return pool[math.random(1, #pool)]
+		end
+	elseif preferredPartName == "Torso" then
+		local torsoPart = model:FindFirstChild("Torso") or model:FindFirstChild("UpperTorso")
+		if torsoPart and torsoPart:IsA("BasePart") then
+			return torsoPart
+		end
+	end
 	local preferred = model:FindFirstChild(preferredPartName)
 	if preferred and preferred:IsA("BasePart") then
 		return preferred
@@ -839,62 +903,373 @@ local function orientCameraToward(cam, targetPos, smoothness)
 	end
 end
 
-local function stepAutoAim()
-	if not Running or not AutoAimEnabled or AutoFarmPaused then
+function AimSuite.clamp(val, lo, hi)
+	if val < lo then
+		return lo
+	elseif val > hi then
+		return hi
+	end
+	return val
+end
+
+function AimSuite.getPlayerKey(plr)
+	if not plr then
+		return ""
+	end
+	if type(plr.UserId) == "number" and plr.UserId > 0 then
+		return tostring(plr.UserId)
+	end
+	return tostring(plr.Name or "")
+end
+
+function AimSuite.isPlayerFriendCached(plr)
+	if not plr or plr == LocalPlayer then
 		return false
 	end
-	if AutoAimMode == "Hold RMB" and not RmbHeld then
+	local uid = plr.UserId
+	if type(uid) ~= "number" or uid <= 0 then
 		return false
 	end
+	local cached = AimSuite.Whitelist.FriendCache[uid]
+	if cached ~= nil then
+		return cached
+	end
+	local isFriend = false
+	if LocalPlayer and LocalPlayer.IsFriendsWith then
+		local okF, resF = pcall(function()
+			return LocalPlayer:IsFriendsWith(uid)
+		end)
+		if okF and resF == true then
+			isFriend = true
+		end
+	end
+	AimSuite.Whitelist.FriendCache[uid] = isFriend
+	return isFriend
+end
+
+function AimSuite.isPlayerWhitelisted(plr)
+	if not AimSuite.Whitelist.Enabled or not plr then
+		return false
+	end
+	local key = AimSuite.getPlayerKey(plr)
+	if key ~= "" and AimSuite.Whitelist.Entries[key] ~= nil then
+		return true
+	end
+	if plr.Name and AimSuite.Whitelist.Entries[tostring(plr.Name)] ~= nil then
+		return true
+	end
+	if AimSuite.Whitelist.AutoFriends and AimSuite.isPlayerFriendCached(plr) then
+		return true
+	end
+	return false
+end
+
+function AimSuite.isTeammateOrCoop(plr)
+	if not plr then
+		return false
+	end
+	if LocalPlayer and plr == LocalPlayer then
+		return true
+	end
+	if LocalPlayer and LocalPlayer.Team ~= nil and plr.Team == LocalPlayer.Team then
+		return true
+	end
+	local myParty = nil
+	local theirParty = nil
+	if LocalPlayer and LocalPlayer.GetAttribute then
+		pcall(function()
+			myParty = LocalPlayer:GetAttribute("PartyId")
+		end)
+	end
+	if plr.GetAttribute then
+		pcall(function()
+			theirParty = plr:GetAttribute("PartyId")
+		end)
+	end
+	if myParty ~= nil and myParty ~= "" and myParty == theirParty then
+		return true
+	end
+	local rushCoop = false
+	if Workspace and Workspace.GetAttribute then
+		pcall(function()
+			if Workspace:GetAttribute("RushPVE") == true then
+				rushCoop = true
+			end
+		end)
+	end
+	if not rushCoop and ReplicatedStorage and ReplicatedStorage.GetAttribute then
+		pcall(function()
+			if ReplicatedStorage:GetAttribute("RushPVE") == true then
+				rushCoop = true
+			end
+		end)
+	end
+	if not rushCoop and LocalPlayer and LocalPlayer.GetAttribute then
+		pcall(function()
+			if LocalPlayer:GetAttribute("RushPVE") == true then
+				rushCoop = true
+			end
+		end)
+	end
+	if rushCoop then
+		return true
+	end
+	return false
+end
+
+function AimSuite.getWhitelistPlayersList()
+	local names = {}
+	if Players and Players.GetPlayers then
+		local okList, list = pcall(function()
+			return Players:GetPlayers()
+		end)
+		if okList and type(list) == "table" then
+			for _, plr in ipairs(list) do
+				if plr and plr ~= LocalPlayer and plr.Name then
+					table.insert(names, tostring(plr.Name))
+				end
+			end
+		end
+	end
+	table.sort(names)
+	local opts = { "None" }
+	for _, n in ipairs(names) do
+		table.insert(opts, n)
+	end
+	return opts
+end
+
+function AimSuite.toggleWhitelistByName(playerName)
+	local targetName = tostring(playerName or "")
+	if targetName == "" or targetName == "None" then
+		return
+	end
+	local matchedPlr = nil
+	if Players and Players.GetPlayers then
+		local okList, list = pcall(function()
+			return Players:GetPlayers()
+		end)
+		if okList and type(list) == "table" then
+			for _, plr in ipairs(list) do
+				if plr and plr.Name == targetName then
+					matchedPlr = plr
+					break
+				end
+			end
+		end
+	end
+	local key = matchedPlr and AimSuite.getPlayerKey(matchedPlr) or targetName
+	if AimSuite.Whitelist.Entries[key] ~= nil then
+		AimSuite.Whitelist.Entries[key] = nil
+	elseif AimSuite.Whitelist.Entries[targetName] ~= nil then
+		AimSuite.Whitelist.Entries[targetName] = nil
+	else
+		AimSuite.Whitelist.Entries[key] = targetName
+	end
+end
+
+function AimSuite.refreshWhitelistUI()
+	local dd = AimSuite.Whitelist.Dropdown
+	if dd and dd.SetOptions then
+		dd:SetOptions(AimSuite.getWhitelistPlayersList())
+	end
+	local lbl = AimSuite.Whitelist.StatusLabel
+	if not lbl or not lbl.Set then
+		return
+	end
+	local names = {}
+	local seen = {}
+	for _, displayName in pairs(AimSuite.Whitelist.Entries) do
+		local dn = tostring(displayName)
+		if dn ~= "" and not seen[dn] then
+			seen[dn] = true
+			table.insert(names, dn)
+		end
+	end
+	if AimSuite.Whitelist.Enabled and AimSuite.Whitelist.AutoFriends and Players and Players.GetPlayers then
+		local okList, list = pcall(function()
+			return Players:GetPlayers()
+		end)
+		if okList and type(list) == "table" then
+			for _, plr in ipairs(list) do
+				if plr and plr ~= LocalPlayer and plr.Name and AimSuite.isPlayerFriendCached(plr) then
+					local dn = tostring(plr.Name)
+					if not seen[dn] then
+						seen[dn] = true
+						table.insert(names, dn)
+					end
+				end
+			end
+		end
+	end
+	table.sort(names)
+	if #names == 0 then
+		lbl:Set("Whitelisted: None")
+	else
+		lbl:Set("Whitelisted: " .. table.concat(names, ", "))
+	end
+end
+
+function AimSuite.getAimCandidates(rootPart)
+	local candidates = {}
+	local seen = {}
+	local myChar = LocalPlayer and LocalPlayer.Character
+
+	local function tryAddPlayerModel(model, knownPlr)
+		if not model or seen[model] or model == myChar or not model.Parent or not model:IsA("Model") then
+			return
+		end
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		if not hum or hum.Health <= 0 then
+			return
+		end
+		local part = model:FindFirstChild("HumanoidRootPart")
+			or model:FindFirstChild("Head")
+			or model:FindFirstChild("Torso")
+			or model:FindFirstChild("UpperTorso")
+		if not part then
+			return
+		end
+		local plr = knownPlr
+		if not plr and Players and Players.GetPlayerFromCharacter then
+			local okPlr, p = pcall(function()
+				return Players:GetPlayerFromCharacter(model)
+			end)
+			if okPlr then
+				plr = p
+			end
+		end
+		if plr then
+			if AimSuite.isTeammateOrCoop(plr) or AimSuite.isPlayerWhitelisted(plr) then
+				seen[model] = true
+				return
+			end
+		end
+		seen[model] = true
+		local pos = getPositionOf(model) or part.Position
+		local dist = math.huge
+		if pos and rootPart then
+			dist = (rootPart.Position - pos).Magnitude
+		end
+		table.insert(candidates, {
+			model = model,
+			hum = hum,
+			dist = dist,
+			isPlayer = true,
+		})
+	end
+
+	local charsFolder = Workspace and Workspace:FindFirstChild("Chars")
+	if charsFolder then
+		for _, ch in ipairs(charsFolder:GetChildren()) do
+			tryAddPlayerModel(ch, nil)
+		end
+	end
+	if Players and Players.GetPlayers then
+		local okList, list = pcall(function()
+			return Players:GetPlayers()
+		end)
+		if okList and type(list) == "table" then
+			for _, plr in ipairs(list) do
+				if plr and plr ~= LocalPlayer and plr.Character then
+					tryAddPlayerModel(plr.Character, plr)
+				end
+			end
+		end
+	end
+
+	if AimSuite.Silent.IncludeAI then
+		for _, cand in ipairs(getZombieCandidates(rootPart)) do
+			if cand and cand.model and not seen[cand.model] then
+				seen[cand.model] = true
+				table.insert(candidates, cand)
+			end
+		end
+	end
+
+	return candidates
+end
+
+function AimSuite.getFovCenter(cam)
+	local vpSize = (cam and cam.ViewportSize) or Vector2.new(1920, 1080)
+	local cx = vpSize.X * 0.5
+	local cy = vpSize.Y * 0.5
+	if AimSuite.Fov.LockCenter then
+		return cx, cy
+	end
+	if UserInputService and UserInputService.GetMouseLocation then
+		local okLoc, loc = pcall(function()
+			return UserInputService:GetMouseLocation()
+		end)
+		if okLoc and loc and type(loc.X) == "number" and type(loc.Y) == "number" then
+			return loc.X, loc.Y
+		end
+	end
+	return cx, cy
+end
+
+function AimSuite.getEffectiveFovRadius(cam)
+	local base = AimFov
+	if AimSuite.Fov.AutoAdjust and cam and type(cam.FieldOfView) == "number" and cam.FieldOfView > 0 then
+		local scale = AimSuite.clamp(90 / cam.FieldOfView, 0.4, 3.0)
+		return base * scale
+	end
+	return base
+end
+
+function AimSuite.findBestAimTarget(checkFov)
 	local character, _, rootPart = getCharacterParts()
 	if not character or not rootPart then
-		return false
+		return nil, nil, false
 	end
 	local cam = Workspace and Workspace.CurrentCamera
 	if not cam then
-		return false
+		return nil, nil, false
 	end
 	local camCF = cam.CFrame
 	local camPos = camCF and camCF.Position or rootPart.Position
-	local vpSize = cam.ViewportSize or Vector2.new(1920, 1080)
-	local centerX = vpSize.X * 0.5
-	local centerY = vpSize.Y * 0.5
+	local centerX, centerY = AimSuite.getFovCenter(cam)
+	local effRadius = AimSuite.getEffectiveFovRadius(cam)
 
 	local bestTargetPart = nil
+	local bestModel = nil
 	local bestScore = math.huge
 	local bestDist = math.huge
 
-	for _, cand in ipairs(getZombieCandidates(rootPart)) do
-		local model = cand.model
-		local skipAim = RespectBlockAimTag and hasTagSafe(model, "BlockAimAssist")
-		if not skipAim then
-			local part = getAimPartForModel(model, AimTargetPart)
-			if part then
-				local targetPos = part.Position
-				local okProj, screenPos, onScreen = pcall(function()
-					if cam.WorldToViewportPoint then
-						return cam:WorldToViewportPoint(targetPos)
-					end
-					return Vector3.new(centerX, centerY, 10), true
-				end)
-				if okProj and screenPos and onScreen and screenPos.Z > 0 then
-					local dx = screenPos.X - centerX
-					local dy = screenPos.Y - centerY
-					local fovDist = math.sqrt(dx * dx + dy * dy)
-					if fovDist <= AimFov then
-						local losOk = true
-						if WallCheckEnabled then
-							losOk = hasLineOfSight(camPos, targetPos, character, model)
+	for _, cand in ipairs(AimSuite.getAimCandidates(rootPart)) do
+		if cand.dist <= AimSuite.Silent.MaxDistance then
+			local model = cand.model
+			local skipAim = RespectBlockAimTag and hasTagSafe(model, "BlockAimAssist")
+			if not skipAim then
+				local part = getAimPartForModel(model, AimTargetPart)
+				if part then
+					local targetPos = part.Position
+					local okProj, screenPos, onScreen = pcall(function()
+						if cam.WorldToViewportPoint then
+							return cam:WorldToViewportPoint(targetPos)
 						end
-						if losOk then
-							local score = cand.dist
-							if TargetPriority == "Lowest HP" then
-								score = cand.hum.Health
+						return Vector3.new(centerX, centerY, 10), true
+					end)
+					if okProj and screenPos and onScreen and screenPos.Z > 0 then
+						local dx = screenPos.X - centerX
+						local dy = screenPos.Y - centerY
+						local fovDist = math.sqrt(dx * dx + dy * dy)
+						if (not checkFov) or fovDist <= effRadius then
+							local losOk = true
+							if WallCheckEnabled then
+								losOk = hasLineOfSight(camPos, targetPos, character, model)
 							end
-							if score < bestScore or (score == bestScore and cand.dist < bestDist) then
-								bestScore = score
-								bestDist = cand.dist
-								bestTargetPart = part
+							if losOk then
+								local score = cand.dist
+								if TargetPriority == "Lowest HP" then
+									score = cand.hum.Health
+								end
+								if score < bestScore or (score == bestScore and cand.dist < bestDist) then
+									bestScore = score
+									bestDist = cand.dist
+									bestTargetPart = part
+									bestModel = model
+								end
 							end
 						end
 					end
@@ -903,8 +1278,191 @@ local function stepAutoAim()
 		end
 	end
 
-	if bestTargetPart then
-		orientCameraToward(cam, bestTargetPart.Position, AimSmoothness)
+	return bestTargetPart, bestModel, (bestTargetPart ~= nil)
+end
+
+function AimSuite.updateFovOverlay(targetLocked)
+	local circle = AimSuite.Fov.Circle
+	if not circle then
+		return
+	end
+	local cam = Workspace and Workspace.CurrentCamera
+	local centerX, centerY = AimSuite.getFovCenter(cam)
+	local radius = AimSuite.getEffectiveFovRadius(cam)
+	local diameter = math.floor(radius * 2 + 0.5)
+	circle.Size = UDim2.new(0, diameter, 0, diameter)
+	circle.Position = UDim2.new(0, math.floor(centerX + 0.5), 0, math.floor(centerY + 0.5))
+
+	local activeColor = AimSuite.FOV_COLORS[AimSuite.Fov.ColorName] or THEME.Accent
+	if AimSuite.Fov.Effects and targetLocked then
+		activeColor = THEME.Danger
+	end
+	local show = Running and AimSuite.Fov.Enabled
+	circle.Visible = show
+	if AimSuite.Fov.Filled then
+		circle.BackgroundColor3 = activeColor
+		circle.BackgroundTransparency = AimSuite.clamp(1 - (AimSuite.Fov.Transparency / 100), 0, 1)
+	else
+		circle.BackgroundTransparency = 1
+	end
+	local stroke = AimSuite.Fov.Stroke
+	if stroke then
+		stroke.Enabled = show and AimSuite.Fov.Outline
+		stroke.Color = activeColor
+		stroke.Thickness = AimSuite.Fov.Thickness
+	end
+end
+
+function AimSuite.enableSilentAimHook()
+	if AimSuite.Silent.HookedBulletHandler and AimSuite.Silent.OrigFire then
+		return true
+	end
+	if not ReplicatedStorage then
+		return false
+	end
+	local gunStorage = ReplicatedStorage:FindFirstChild("GunStorage")
+	local modsFolder = gunStorage and gunStorage:FindFirstChild("Mods")
+	local bhMod = modsFolder and modsFolder:FindFirstChild("BulletHandler")
+	if not bhMod or not bhMod:IsA("ModuleScript") then
+		return false
+	end
+	local okReq, bh = pcall(function()
+		return require(bhMod)
+	end)
+	if not okReq or type(bh) ~= "table" or type(bh.Fire) ~= "function" then
+		return false
+	end
+	local origFire = bh.Fire
+	AimSuite.Silent.HookedBulletHandler = bh
+	AimSuite.Silent.OrigFire = origFire
+
+	bh.Fire = function(selfArg, origin, direction, shootId, bulletId, config, ...)
+		if Running and AutoAimEnabled and not AutoFarmPaused and AutoAimMode == "Silent Aim" then
+			local isLocalShot = true
+			if type(config) == "table" and config.Player ~= nil and LocalPlayer and config.Player ~= LocalPlayer then
+				isLocalShot = false
+			end
+			if isLocalShot then
+				local targetPart = AimSuite.Silent.LockedTargetPart
+				if not targetPart or not targetPart.Parent then
+					local foundPart = AimSuite.findBestAimTarget(true)
+					targetPart = foundPart
+				end
+				if targetPart and targetPart.Parent and origin then
+					local hitRoll = true
+					if AimSuite.Silent.HitChance < 100 then
+						if AimSuite.Silent.HitChance <= 0 then
+							hitRoll = false
+						else
+							hitRoll = (math.random(1, 100) <= AimSuite.Silent.HitChance)
+						end
+					end
+					if hitRoll then
+						local delta = targetPart.Position - origin
+						local newDir = direction
+						if delta.Magnitude > 1e-6 then
+							newDir = delta.Unit
+						end
+						local clonedConfig = {}
+						if type(config) == "table" then
+							for k, v in pairs(config) do
+								clonedConfig[k] = v
+							end
+						end
+						local clonedSettings = {}
+						if type(clonedConfig.Settings) == "table" then
+							for k, v in pairs(clonedConfig.Settings) do
+								clonedSettings[k] = v
+							end
+						end
+						local clonedFiring = {}
+						if type(clonedSettings.Firing) == "table" then
+							for k, v in pairs(clonedSettings.Firing) do
+								clonedFiring[k] = v
+							end
+						end
+						clonedFiring.Gravity = 0
+						clonedSettings.Firing = clonedFiring
+						clonedConfig.Settings = clonedSettings
+						clonedConfig.TargetInformation = {
+							Object = targetPart,
+							Lerp = (NumberRange and NumberRange.new and NumberRange.new(1, 1)) or { Min = 1, Max = 1 },
+							Distance = AimSuite.Silent.MaxDistance,
+						}
+						if AimSuite.Silent.AlwaysHit then
+							local origEvents = type(config) == "table" and config.Events or nil
+							if type(origEvents) == "table" and type(origEvents.OnHit) == "function" then
+								local normDelta = origin - targetPart.Position
+								local hitNorm = normDelta.Magnitude > 1e-6 and normDelta.Unit or Vector3.new(0, 1, 0)
+								local hitRes = {
+									Instance = targetPart,
+									Position = targetPart.Position,
+									Normal = hitNorm,
+								}
+								pcall(origEvents.OnHit, targetPart, hitRes, {
+									BulletID = bulletId,
+									ShootID = shootId,
+									Settings = clonedSettings,
+								}, Vector3.new(0, 0, 0))
+							end
+							clonedConfig.Events = {}
+						end
+						return origFire(selfArg, origin, newDir, shootId, bulletId, clonedConfig, ...)
+					end
+				end
+			end
+		end
+		return origFire(selfArg, origin, direction, shootId, bulletId, config, ...)
+	end
+	return true
+end
+
+function AimSuite.restoreSilentAimHook()
+	if AimSuite.Silent.HookedBulletHandler and AimSuite.Silent.OrigFire then
+		AimSuite.Silent.HookedBulletHandler.Fire = AimSuite.Silent.OrigFire
+	end
+	AimSuite.Silent.HookedBulletHandler = nil
+	AimSuite.Silent.OrigFire = nil
+end
+
+local function stepAutoAim()
+	if not Running or AutoFarmPaused then
+		AimSuite.Silent.LockedTargetPart = nil
+		AimSuite.Silent.LockedTargetModel = nil
+		AimSuite.Silent.LockedTargetInFov = false
+		AimSuite.updateFovOverlay(false)
+		return false
+	end
+
+	if AutoAimEnabled or (AimSuite.Fov.Enabled and AimSuite.Fov.Effects) then
+		local bestPart, bestModel, inFov = AimSuite.findBestAimTarget(true)
+		AimSuite.Silent.LockedTargetPart = bestPart
+		AimSuite.Silent.LockedTargetModel = bestModel
+		AimSuite.Silent.LockedTargetInFov = inFov
+	else
+		AimSuite.Silent.LockedTargetPart = nil
+		AimSuite.Silent.LockedTargetModel = nil
+		AimSuite.Silent.LockedTargetInFov = false
+	end
+
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+
+	if not AutoAimEnabled then
+		return false
+	end
+	if AutoAimMode == "Silent Aim" then
+		return false
+	end
+	if (AutoAimMode == "Aimbot (Hold RMB)" or AutoAimMode == "Hold RMB") and not RmbHeld then
+		return false
+	end
+	local cam = Workspace and Workspace.CurrentCamera
+	if not cam then
+		return false
+	end
+	if AimSuite.Silent.LockedTargetPart then
+		local alpha = 1 / AimSuite.clamp(AimSmoothness, 1, 20)
+		orientCameraToward(cam, AimSuite.Silent.LockedTargetPart.Position, alpha)
 		return true
 	end
 	return false
@@ -1009,10 +1567,12 @@ local function applyStraightBulletToTool(tool)
 end
 
 local function applyStraightBulletAll()
-	local playerGui = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
-	if playerGui then
+	local function scanCacheRoot(root)
+		if not root then
+			return
+		end
 		for _, cacheName in ipairs({ "GunCache", "MeleeCache" }) do
-			local cacheFolder = playerGui:FindFirstChild(cacheName)
+			local cacheFolder = root:FindFirstChild(cacheName)
 			if cacheFolder then
 				for _, desc in ipairs(cacheFolder:GetDescendants()) do
 					if desc:IsA("ModuleScript") then
@@ -1021,6 +1581,12 @@ local function applyStraightBulletAll()
 				end
 			end
 		end
+	end
+	local playerGui = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+	scanCacheRoot(playerGui)
+	local storageName = Players and Players.GetAttribute and Players:GetAttribute("PLAYER_STORAGE")
+	if type(storageName) == "string" and storageName ~= "" and LocalPlayer then
+		scanCacheRoot(LocalPlayer:FindFirstChild(storageName))
 	end
 	local character = LocalPlayer and LocalPlayer.Character
 	if character then
@@ -2344,6 +2910,9 @@ task.spawn(function()
 		if not LootObjectBound then
 			ensureLootObjectRemoteBound()
 		end
+		if AutoAimEnabled and not AimSuite.Silent.OrigFire then
+			AimSuite.enableSilentAimHook()
+		end
 		if EspEnabled then
 			local _, _, rootPart = getCharacterParts()
 			refreshHighlights(rootPart)
@@ -2412,6 +2981,10 @@ if LocalPlayer then
 	if pg then
 		hookPlayerGuiCaches(pg)
 	end
+	local storage = getPlayerStorage()
+	if storage then
+		hookPlayerGuiCaches(storage)
+	end
 	ensureLootObjectRemoteBound()
 	if LocalPlayer.CharacterAdded then
 		trackConnection(LocalPlayer.CharacterAdded:Connect(function(newChar)
@@ -2433,6 +3006,26 @@ if LocalPlayer then
 				VirtualUser:CaptureController()
 				VirtualUser:ClickButton2(Vector2.new(0, 0))
 			end)
+		end))
+	end
+end
+
+if Players then
+	if Players.PlayerAdded then
+		trackConnection(Players.PlayerAdded:Connect(function()
+			if Running then
+				AimSuite.refreshWhitelistUI()
+			end
+		end))
+	end
+	if Players.PlayerRemoving then
+		trackConnection(Players.PlayerRemoving:Connect(function(plr)
+			if plr and plr.UserId then
+				AimSuite.Whitelist.FriendCache[plr.UserId] = nil
+			end
+			if Running then
+				AimSuite.refreshWhitelistUI()
+			end
 		end))
 	end
 end
@@ -2562,6 +3155,10 @@ local function fullCleanup()
 	AutoFarmPaused = false
 	KillAuraEnabled = false
 	AutoAimEnabled = false
+	AimSuite.Silent.AlwaysHit = false
+	AimSuite.Silent.LockedTargetPart = nil
+	AimSuite.Silent.LockedTargetModel = nil
+	AimSuite.Silent.LockedTargetInFov = false
 	StraightBulletEnabled = false
 	InstantLockpickEnabled = false
 	AutoTakeLootEnabled = false
@@ -2583,6 +3180,7 @@ local function fullCleanup()
 	end
 	Connections = {}
 
+	AimSuite.restoreSilentAimHook()
 	restoreAllPrompts()
 	restoreAllWeaponStats()
 	restoreInstantLockpick()
@@ -2617,7 +3215,20 @@ local function fullCleanup()
 	UIState.CapturingKeybind = false
 	UIState.MenuVisible = false
 	UIState.ConfigControls = {}
+	AimSuite.Whitelist.Dropdown = nil
+	AimSuite.Whitelist.StatusLabel = nil
+	AimSuite.Whitelist.Entries = {}
+	AimSuite.Whitelist.FriendCache = {}
+	AimSuite.Fov.Gui = nil
+	AimSuite.Fov.Circle = nil
+	AimSuite.Fov.Stroke = nil
 
+	if UIState.FovGui then
+		pcall(function()
+			UIState.FovGui:Destroy()
+		end)
+		UIState.FovGui = nil
+	end
 	if UIState.ScreenGui then
 		pcall(function()
 			UIState.ScreenGui:Destroy()
@@ -3482,9 +4093,12 @@ local function createCardAPI(cardMeta, sharedCtx)
 		addPadding(listFrame, 2, 2, 2, 2)
 
 		local isOpen = false
+		local optButtons = {}
+		local optConns = {}
 		local dropObj = {
 			Name = tostring(text),
 			Value = tostring(initialVal),
+			Options = optsList,
 			Container = container,
 			HeaderButton = headerBtn,
 			Callback = callback,
@@ -3499,6 +4113,12 @@ local function createCardAPI(cardMeta, sharedCtx)
 			tweenProp(container, 0.18, "Quad", "Out", { Size = UDim2.new(1, 0, 0, targetH) })
 			meta.height = targetH
 			recalcCardHeight()
+		end
+
+		function dropObj:SetLabelOnly(textVal)
+			local chosen = tostring(textVal or optsList[1] or "")
+			dropObj.Value = chosen
+			valLbl.Text = chosen
 		end
 
 		function dropObj:Set(newVal)
@@ -3519,37 +4139,78 @@ local function createCardAPI(cardMeta, sharedCtx)
 			return dropObj.Value
 		end
 
-		for idx, opt in ipairs(optsList) do
-			local optBtn = Instance.new("TextButton")
-			optBtn.Name = "Option_" .. tostring(idx)
-			optBtn.Size = UDim2.new(1, 0, 0, 28)
-			optBtn.Position = UDim2.new(0, 0, 0, (idx - 1) * 28)
-			optBtn.BackgroundColor3 = THEME.Field
-			optBtn.BorderSizePixel = 0
-			optBtn.AutoButtonColor = false
-			optBtn.Font = getFontSafe("Gotham")
-			optBtn.TextSize = 13
-			optBtn.TextColor3 = THEME.Text
-			optBtn.Text = "  " .. tostring(opt)
-			setAlignLeft(optBtn)
-			optBtn.Parent = listFrame
-			addCorner(optBtn, 4)
+		local function rebuildOptions(newOpts)
+			for _, c in ipairs(optConns) do
+				pcall(function()
+					if c and c.Disconnect then
+						c:Disconnect()
+					end
+				end)
+			end
+			optConns = {}
+			for _, oldBtn in ipairs(optButtons) do
+				pcall(function()
+					oldBtn:Destroy()
+				end)
+			end
+			optButtons = {}
+			optsList = newOpts or {}
+			dropObj.Options = optsList
+			openListH = (#optsList * 28) + 4
+			listFrame.Size = UDim2.new(1, 0, 0, openListH)
 
-			if optBtn.MouseEnter then
-				trackConnection(optBtn.MouseEnter:Connect(function()
-					tweenProp(optBtn, 0.15, "Quad", "Out", { BackgroundColor3 = THEME.Hover })
-				end))
+			for idx, opt in ipairs(optsList) do
+				local optBtn = Instance.new("TextButton")
+				optBtn.Name = "Option_" .. tostring(idx)
+				optBtn.Size = UDim2.new(1, 0, 0, 28)
+				optBtn.Position = UDim2.new(0, 0, 0, (idx - 1) * 28)
+				optBtn.BackgroundColor3 = THEME.Field
+				optBtn.BorderSizePixel = 0
+				optBtn.AutoButtonColor = false
+				optBtn.Font = getFontSafe("Gotham")
+				optBtn.TextSize = 13
+				optBtn.TextColor3 = THEME.Text
+				optBtn.Text = "  " .. tostring(opt)
+				setAlignLeft(optBtn)
+				optBtn.Parent = listFrame
+				addCorner(optBtn, 4)
+				table.insert(optButtons, optBtn)
+
+				if optBtn.MouseEnter then
+					local cEnter = optBtn.MouseEnter:Connect(function()
+						tweenProp(optBtn, 0.15, "Quad", "Out", { BackgroundColor3 = THEME.Hover })
+					end)
+					trackConnection(cEnter)
+					table.insert(optConns, cEnter)
+				end
+				if optBtn.MouseLeave then
+					local cLeave = optBtn.MouseLeave:Connect(function()
+						tweenProp(optBtn, 0.15, "Quad", "Out", { BackgroundColor3 = THEME.Field })
+					end)
+					trackConnection(cLeave)
+					table.insert(optConns, cLeave)
+				end
+				local cClick = optBtn.MouseButton1Click:Connect(function()
+					dropObj:Set(opt)
+					setOpen(false)
+				end)
+				trackConnection(cClick)
+				table.insert(optConns, cClick)
 			end
-			if optBtn.MouseLeave then
-				trackConnection(optBtn.MouseLeave:Connect(function()
-					tweenProp(optBtn, 0.15, "Quad", "Out", { BackgroundColor3 = THEME.Field })
-				end))
+
+			if isOpen then
+				local targetH = 56 + openListH
+				container.Size = UDim2.new(1, 0, 0, targetH)
+				meta.height = targetH
+				recalcCardHeight()
 			end
-			trackConnection(optBtn.MouseButton1Click:Connect(function()
-				dropObj:Set(opt)
-				setOpen(false)
-			end))
 		end
+
+		function dropObj:SetOptions(newOpts)
+			rebuildOptions(newOpts)
+		end
+
+		rebuildOptions(optsList)
 
 		trackConnection(headerBtn.MouseButton1Click:Connect(function()
 			setOpen(not isOpen)
@@ -4467,6 +5128,9 @@ function MenuUIv3:CreateWindow(windowTitle, guiParent, notifAPI)
 
 	windowAPI._testRefs = {
 		screenGui = screen,
+		fovGui = UIState.FovGui,
+		fovCircle = AimSuite.Fov.Circle,
+		fovStroke = AimSuite.Fov.Stroke,
 		mainWindow = mainWindow,
 		sidebar = sidebar,
 		sidebarHeader = sidebarHeader,
@@ -4500,9 +5164,50 @@ end
 
 -- Initialize UI & Populate Sections / Pages / Sub-Tabs / Cards
 local GuiParent = getGuiParent()
+do
+	local fovGui = Instance.new("ScreenGui")
+	fovGui.Name = "BlackoutRevivalFovUI"
+	fovGui.ResetOnSpawn = false
+	fovGui.IgnoreGuiInset = true
+	pcall(function()
+		fovGui.DisplayOrder = 999
+	end)
+	if Enum and Enum.ZIndexBehavior and Enum.ZIndexBehavior.Sibling then
+		fovGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	end
+	if GuiParent then
+		fovGui.Parent = GuiParent
+	end
+
+	local fovCircle = Instance.new("Frame")
+	fovCircle.Name = "FovCircle"
+	fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+	fovCircle.BackgroundColor3 = THEME.Accent
+	fovCircle.BackgroundTransparency = 0.8
+	fovCircle.BorderSizePixel = 0
+	fovCircle.Size = UDim2.new(0, 300, 0, 300)
+	fovCircle.Position = UDim2.new(0.5, 0, 0.5, 0)
+	fovCircle.Parent = fovGui
+	addCorner(fovCircle, 9999)
+
+	local fovStroke = Instance.new("UIStroke")
+	fovStroke.Name = "FovStroke"
+	fovStroke.Color = THEME.Accent
+	fovStroke.Thickness = 2
+	fovStroke.Parent = fovCircle
+
+	UIState.FovGui = fovGui
+	AimSuite.Fov.Gui = fovGui
+	AimSuite.Fov.Circle = fovCircle
+	AimSuite.Fov.Stroke = fovStroke
+end
+
 local NotifAPI = createNotifManager(GuiParent)
 UIState.Notifikasi = NotifAPI
 local Window = MenuUIv3:CreateWindow("Blackout Revival", GuiParent, NotifAPI)
+Window._testRefs.fovGui = UIState.FovGui
+Window._testRefs.fovCircle = AimSuite.Fov.Circle
+Window._testRefs.fovStroke = AimSuite.Fov.Stroke
 UIState.WindowAPI = Window
 Window:SetToggleKey("RightShift")
 
@@ -4553,34 +5258,62 @@ KillAuraCard:AddSlider("Kill Aura Delay", 50, 1500, 150, function(Value)
 end, 50, "ms", "KillAuraDelaySlider")
 
 local CombatAimTab = CombatPage:AddTab("Aim & Weapon")
-local AutoAimCard = CombatAimTab:AddCard("Auto Aim", 1)
-AutoAimCard:AddToggle("Auto Aim", false, function(Value)
+local CombatFeaturesCard = CombatAimTab:AddCard("Combat Features", 1)
+CombatFeaturesCard:AddToggle("Aim Enabled", false, function(Value)
 	AutoAimEnabled = Value
+	if Value then
+		AimSuite.enableSilentAimHook()
+	else
+		AimSuite.Silent.LockedTargetPart = nil
+		AimSuite.Silent.LockedTargetModel = nil
+		AimSuite.Silent.LockedTargetInFov = false
+	end
 end, "AutoAimToggle")
-AutoAimCard:AddDropdown("Aim Trigger Mode", { "Hold RMB", "Always Active" }, "Hold RMB", function(opt)
-	AutoAimMode = opt
-end, "AutoAimModeDropdown")
-AutoAimCard:AddDropdown("Target Part", { "Head", "HumanoidRootPart", "Torso" }, "Head", function(opt)
-	AimTargetPart = opt
-end, "AimPartDropdown")
-AutoAimCard:AddDropdown("Target Priority", { "Nearest", "Lowest HP" }, "Nearest", function(opt)
-	TargetPriority = opt
-end, "TargetPriorityDropdown")
-AutoAimCard:AddToggle("Wall Check (Raycast)", true, function(Value)
+CombatFeaturesCard:AddDropdown(
+	"Aim Modes",
+	{ "Silent Aim", "Aimbot (Hold RMB)", "Aimbot (Always)" },
+	"Silent Aim",
+	function(opt)
+		AutoAimMode = opt
+	end,
+	"AutoAimModeDropdown"
+)
+CombatFeaturesCard:AddToggle("Visible Check", false, function(Value)
 	WallCheckEnabled = Value
 end, "WallCheckToggle")
-AutoAimCard:AddToggle("Respect BlockAimAssist Tag", true, function(Value)
+CombatFeaturesCard:AddToggle("Include AI", true, function(Value)
+	AimSuite.Silent.IncludeAI = Value
+end, "IncludeAIToggle")
+CombatFeaturesCard:AddToggle("Respect BlockAimAssist Tag", true, function(Value)
 	RespectBlockAimTag = Value
 end, "RespectBlockAimTagToggle")
 
-local AimWeaponCard = CombatAimTab:AddCard("Aim Tuning & Weapon", 2)
-AimWeaponCard:AddSlider("Aim FOV Radius", 40, 600, 220, function(Value)
-	AimFov = Value
-end, 1, "px", "AimFovSlider")
-AimWeaponCard:AddSlider("Aim Smoothness", 5, 100, 35, function(Value)
-	AimSmoothness = Value / 100
-end, 5, "%", "AimSmoothnessSlider")
-AimWeaponCard:AddToggle("Straight Bullet (No Recoil/Spread)", false, function(Value)
+local QuickSettingsCard = CombatAimTab:AddCard("Quick Settings", 2)
+QuickSettingsCard:AddDropdown(
+	"Targeted Bones",
+	{ "Head", "HumanoidRootPart", "Torso", "Random" },
+	"Head",
+	function(opt)
+		AimTargetPart = opt
+	end,
+	"AimPartDropdown"
+)
+QuickSettingsCard:AddDropdown("Target Priority", { "Nearest", "Lowest HP" }, "Nearest", function(opt)
+	TargetPriority = opt
+end, "TargetPriorityDropdown")
+QuickSettingsCard:AddToggle("Always Hit", false, function(Value)
+	AimSuite.Silent.AlwaysHit = Value
+end, "AlwaysHitToggle")
+QuickSettingsCard:AddSlider("Aimbot Smoothing", 1, 20, 3, function(Value)
+	AimSmoothness = Value
+end, 1, "", "AimSmoothnessSlider")
+QuickSettingsCard:AddSlider("Max Targeting Distance", 50, 1000, 200, function(Value)
+	AimSuite.Silent.MaxDistance = Value
+end, 25, "studs", "MaxTargetDistanceSlider")
+QuickSettingsCard:AddSlider("Hit Chance", 0, 100, 100, function(Value)
+	AimSuite.Silent.HitChance = Value
+end, 5, "%", "HitChanceSlider")
+QuickSettingsCard:AddToggle("Straight Bullet (No Recoil/Spread)", false, function(Value)
 	StraightBulletEnabled = Value
 	if Value then
 		applyStraightBulletAll()
@@ -4589,9 +5322,91 @@ AimWeaponCard:AddToggle("Straight Bullet (No Recoil/Spread)", false, function(Va
 		LastCameraPitch = nil
 	end
 end, "StraightBulletToggle")
-AimWeaponCard:AddTextbox("Zombie Folder / Tag Override", "e.g. NPCs, Nightbound", function(Text)
+QuickSettingsCard:AddTextbox("Zombie Folder / Tag Override", "e.g. NPCs, Nightbound", function(Text)
 	ZombieFolderOverride = Text or ""
 end, "ZombieFolderInput")
+
+local CombatFovTab = CombatPage:AddTab("FOV & Whitelist")
+local FovCard = CombatFovTab:AddCard("FOV", 1)
+FovCard:AddToggle("FOV Enabled", true, function(Value)
+	AimSuite.Fov.Enabled = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, "FovEnabledToggle")
+FovCard:AddToggle("FOV Outline", true, function(Value)
+	AimSuite.Fov.Outline = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, "FovOutlineToggle")
+FovCard:AddToggle("FOV Auto Adjust", false, function(Value)
+	AimSuite.Fov.AutoAdjust = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, "FovAutoAdjustToggle")
+FovCard:AddToggle("FOV Lock Center", false, function(Value)
+	AimSuite.Fov.LockCenter = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, "FovLockCenterToggle")
+FovCard:AddToggle("FOV Filled", true, function(Value)
+	AimSuite.Fov.Filled = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, "FovFilledToggle")
+FovCard:AddToggle("FOV Effects", true, function(Value)
+	AimSuite.Fov.Effects = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, "FovEffectsToggle")
+FovCard:AddDropdown(
+	"FOV Color",
+	{ "Ocean Blue", "Purple", "Red", "Green", "Yellow", "White", "Cyan" },
+	"Ocean Blue",
+	function(opt)
+		AimSuite.Fov.ColorName = opt
+		AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+	end,
+	"FovColorDropdown"
+)
+FovCard:AddSlider("FOV Transparency", 0, 100, 20, function(Value)
+	AimSuite.Fov.Transparency = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, 5, "%", "FovTransparencySlider")
+FovCard:AddSlider("FOV Thickness", 1, 6, 2, function(Value)
+	AimSuite.Fov.Thickness = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, 1, "px", "FovThicknessSlider")
+FovCard:AddSlider("FOV Size", 40, 600, 150, function(Value)
+	AimFov = Value
+	AimSuite.Fov.Size = Value
+	AimSuite.updateFovOverlay(AimSuite.Silent.LockedTargetInFov)
+end, 5, "px", "AimFovSlider")
+
+local WhitelisterCard = CombatFovTab:AddCard("Whitelister", 2)
+AimSuite.Whitelist.Dropdown = WhitelisterCard:AddDropdown(
+	"Players",
+	AimSuite.getWhitelistPlayersList(),
+	"None",
+	function(opt)
+		if opt ~= "None" and opt ~= "" then
+			AimSuite.toggleWhitelistByName(opt)
+			AimSuite.refreshWhitelistUI()
+		end
+	end,
+	"WhitelistPlayersDropdown"
+)
+AimSuite.Whitelist.StatusLabel = WhitelisterCard:AddLabel("Whitelisted: None", "Whitelisted Players")
+WhitelisterCard:AddButton("Clear Whitelist", function()
+	AimSuite.Whitelist.Entries = {}
+	if AimSuite.Whitelist.Dropdown and AimSuite.Whitelist.Dropdown.SetLabelOnly then
+		AimSuite.Whitelist.Dropdown:SetLabelOnly("None")
+	end
+	AimSuite.refreshWhitelistUI()
+end)
+WhitelisterCard:AddToggle("Enable Whitelist", true, function(Value)
+	AimSuite.Whitelist.Enabled = Value
+	AimSuite.refreshWhitelistUI()
+end, "WhitelistEnabledToggle")
+WhitelisterCard:AddToggle("Auto Whitelist Friends", false, function(Value)
+	AimSuite.Whitelist.AutoFriends = Value
+	AimSuite.refreshWhitelistUI()
+end, "AutoWhitelistFriendsToggle")
+AimSuite.refreshWhitelistUI()
+AimSuite.updateFovOverlay(false)
 
 -- Page 2: Loot
 local LootPage = Window:AddPage("Loot")
@@ -4768,6 +5583,9 @@ end)
 if _G and _G.__BR_TEST_CAPTURE then
 	_G.__BR_TEST_UI = {
 		screenGui = Window._testRefs.screenGui,
+		fovGui = Window._testRefs.fovGui,
+		fovCircle = Window._testRefs.fovCircle,
+		fovStroke = Window._testRefs.fovStroke,
 		notifGui = UIState.NotifGui,
 		window = Window,
 		notif = UIState.Notifikasi,

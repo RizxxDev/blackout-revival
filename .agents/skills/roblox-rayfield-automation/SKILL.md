@@ -40,6 +40,24 @@ Load only the reference file needed for the current step:
 
 ## Workflow
 
+### Phase 0: Initialize & Maintain Project Knowledge Base (`docs/`)
+
+Every project built with this skill MUST maintain a modular `docs/` knowledge base and an automatic workspace rule:
+
+1. **Starting a New Project (when `docs/` does not exist yet)**:
+   Create the following starter structure alongside the project scripts (write prose in the user's language, keeping technical terms, symbol names, paths, and code snippets in English):
+   - `docs/README.md` — Project overview, directory map, **Living Docs Update Checklist**, and changelog.
+   - `docs/architecture.md` — 12-section script architecture, `MenuUI_v3` UI layout, lifecycle (`trackConnection`/`fullCleanup`), and offline test suite overview.
+   - `docs/bugs-and-pitfalls.md` — Post-mortem log (**Symptoms**, **Root Cause**, **Solution / Mandatory Rule**, **Code Reference**) pre-seeded with critical pitfalls (`200`-local Lua 5.4 ceiling, Luau-only syntax/`math.clamp`, no custom fields on `Instance`, prompt shadowing, highlight cap, zero-leak cleanup).
+   - `docs/game-modules/README.md` & `docs/game-modules/raw/` — Structured module summaries (`<module>.md`) plus unmodified raw decompiled sources/dumps (`raw/<module>.lua|.txt`).
+   - `docs/features/` — Step-by-step implementation recipes for each major feature (`<feature>.md`: game contracts, hooks/remotes, edge cases, cleanup, and test suite).
+   - `.agents/rules/project-docs.md` (`trigger: always_on`) — Enforces reading `docs/README.md` + `docs/bugs-and-pitfalls.md` before coding and updating `docs/` whenever new modules, features, or bugs appear.
+2. **Working in an Existing Project (`docs/` already exists)**:
+   - Read `docs/README.md` and `docs/bugs-and-pitfalls.md` before designing or editing code.
+   - Archive any newly shared decompiled module or DataModel dump in `docs/game-modules/raw/` and add/update its summary in `docs/game-modules/`.
+   - Document every newly added or changed feature in `docs/features/` (how to build it from the game modules, remote contracts, and cleanup).
+   - Append every newly discovered bug, runtime failure, or pitfall to `docs/bugs-and-pitfalls.md` so the mistake is never repeated.
+
 ### Phase 1: Inspect Game Internals & Safety Guards
 
 1. Read any decompiled game modules, remote logs, or existing script files the

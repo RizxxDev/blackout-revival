@@ -1,0 +1,915 @@
+========================================================================
+ROBLOX GAME DATA MODEL STRUCTURE DUMP
+========================================================================
+
+## 1. GAME & PLAYER STATE
+PlaceId: 137064773215574 | GameId: 3326279937
+LocalPlayer: TheGamingHI1
+ProximityPromptService.Enabled: true
+CurrentCamera: CameraType=Enum.CameraType.Custom | FieldOfView=90.00
+Workspace Attributes: none
+LocalPlayer Attributes: AvailablePerkDraws=0, Bounty=0, CombatRollRequestCooldownUntil=1796527264.04, DataLoaded=true, Donation_Leaderboard_RequestedLeaderboard=true, Level=1, LoadedCharacterData=true, LoadingCharacterData=true, MouseLocked=true, MousePosition=(-273.90, -39.37, -529.64), NextPerkDrawSpecial=false, NightboundPath="Pit Fighter", NightboundPerkCapacityBonus=2, Pose=false, ReadyToSpawn=true, Reputation=0, RequestedItemDatabase=true, RequestedSettings=true, SideBarOpen=true, StatBarDamage=3, StatBarDamageCap=20, StatBarSurvival=1, StatBarSurvivalCap=20, StatBarUtility=2, StatBarUtilityCap=20, TFERole="Survivor", ValuablesAlertCooldown=true, VotedRetry=false
+Character Attributes: AppearanceLoaded=true, AutoRotate=true, CanParkourMove=true, CanSprintReload=true, CombatRollCooldownUntil=1796527265.94, Crouching=false, DisplayName="TheGamingHI1", Falling=false, GearPrepared=true, InDanger=true, NB_Vulnerability=0.500999987, 0.699999988, NightboundTrainingHealthApplied=true, OverWeightCapacity=0, OverrideReloadingMovementSpeed=1, PartyColor=Color3(1.00, 0.22, 0.22), PartyIcon="rbxassetid://98304995562310", PauseBounty=true, RotateChar=false, RushPVE=true, ServerCrouching=false, ServerSprinting=false, Sprinting=false, TFERole="Survivor"
+Humanoid: Health=100/100 | WalkSpeed=16 | JumpPower=50 | JumpHeight=7.20 | Sit=false | PlatformStand=false
+HumanoidRootPart Position: (-281.34, -36.27, -524.27)
+LocalPlayer Value Folders: none
+
+## 2. COLLECTION_SERVICE TAGS
+[ActBlockadeSink] count=0 | samples: 
+[ActiveCharacter] count=12 | samples: Workspace.NPCs.Custom.Nightbound Wraith ; Workspace.NPCs.Custom.Nightbound Wraith ; Workspace.NPCs.Custom.Nightbound Wraith
+[AgentTerminalHologram] count=2 | samples: Workspace.Nightbound.Stations.ExtractionPillar.Crystal.MissionStatus.BillboardGui ; Workspace.Nightbound.Stations.ExtractionPillar.BigScreen.Warning.BillboardGui
+[AlwaysOnLights] count=324 | samples: Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Lights.Lights ; Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.ArcadeInterior.Lights ; Workspace.Map.BUILDINGS.Cafe.Decors.OtherLights.FloorLights.Neon
+[Barriers] count=336 | samples: Workspace.Map.Barriers.Barrier ; Workspace.Map.Barriers.Barrier ; Workspace.Map.Barriers.Barrier
+[BlockAimAssist] count=0 | samples: 
+[BloodVFX] count=29 | samples: ReplicatedStorage.GunStorage.Mods.BulletHit.Particles.Flesh.HighDamage ; ReplicatedStorage.Particles.FleshHighDamage.SmallBlood ; Workspace.Map.BUILDINGS.SentinelApartmentBuilding.JanitorCloset.Paint.Part.Decal
+[BossHealthBar] count=0 | samples: 
+[Breakables] count=270 | samples: Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Glass.Glass ; Workspace.Map.Vehicles.Hatchbacks.Hatchback.Body ; Workspace.Map.BUILDINGS.Cafe.Glass.Glass
+[CharacterStare] count=0 | samples: 
+[Charm] count=0 | samples: 
+[CustomBolt] count=0 | samples: 
+[CustomTransform] count=0 | samples: 
+[CustomZone] count=0 | samples: 
+[Doors] count=3 | samples: Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor ; Workspace.Map.BUILDINGS.HOTEL.BetweenPillars.BetweenPillar2.DoubleMetalDoorProp ; Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor
+[EmissiveBreathing] count=3 | samples: ReplicatedStorage.Assets.Cosmetics.Skins.AK47_Photonic.TextureMap2 ; ReplicatedStorage.Assets.Cosmetics.Skins.AK47_Photonic.TextureMap3 ; ReplicatedStorage.Assets.Cosmetics.Skins.AK47_Photonic.TextureMap1
+[Entries] count=3 | samples: Workspace.Entries.Nest Observation Log ; Workspace.Entries.Cargo Watch Log ; Workspace.Entries.Janitor’s Messages
+[ExtraMapDetails] count=5112 | samples: ReplicatedStorage.Part ; ReplicatedStorage.Texture ; ReplicatedStorage.Texture
+[FallNegate] count=1 | samples: Workspace.LandingPads.MapFloor.NegateHitbox
+[FragmentInfo] count=0 | samples: 
+[FragmentObjective] count=0 | samples: 
+[FragmentSpawn] count=6 | samples: Workspace.Nightbound.FragmentSpawn.FirstAct ; Workspace.Nightbound.FragmentSpawn.FragmentSpawn ; Workspace.Nightbound.FragmentSpawn.FragmentSpawn
+[Fuel] count=3 | samples: Workspace.Nightbound.Gates.FirstGateGenerator.Fuel.FuelBarrel ; Workspace.Nightbound.Gates.FirstGateGenerator.Fuel.FuelBarrel ; Workspace.Nightbound.Gates.FirstGateGenerator.Fuel.FuelBarrel
+[Generator] count=1 | samples: Workspace.Nightbound.Gates.FirstGateGenerator.KeycardReader
+[HealthBar] count=1 | samples: Workspace.Nightbound.Gates.FirstGateGenerator.KeycardReader.Generator
+[Hitbox] count=15 | samples: Workspace.NPCs.Custom.Nightbound Wraith ; Workspace.NPCs.Custom.Nightbound Wraith ; Workspace.NPCs.Custom.Nightbound Wraith
+[HoverableFrame] count=6 | samples: StarterGui.MainStaticGui.RightTab.Leaderboard.TopBar.LootQuality ; Players.TheGamingHI1.PlayerGui.MainStaticGui.RightTab.Leaderboard.TopBar.LootQuality ; Players.TheGamingHI1.PlayerGui.MainGui.Minimap.Stats.Cash.DropCash
+[Interactable] count=1 | samples: ReplicatedStorage.Ragdoll
+[KeycardLoot] count=2 | samples: Workspace.Nightbound.KeycardCrates.Keycard Crate ; Workspace.Nightbound.KeycardCrates.Keycard Crate
+[KeycardReader] count=3 | samples: Workspace.Nightbound.KeycardCrates.Keycard Crate.KeycardReader ; Workspace.Nightbound.Gates.Gate.KeycardReader ; Workspace.Nightbound.KeycardCrates.Keycard Crate.KeycardReader
+[KeycardReaderScreen] count=3 | samples: Workspace.Nightbound.Gates.Gate.KeycardReader.Screen ; Workspace.Nightbound.KeycardCrates.Keycard Crate.KeycardReader.Screen ; Workspace.Nightbound.KeycardCrates.Keycard Crate.KeycardReader.Screen
+[Leaves] count=632 | samples: ReplicatedStorage.FloorLeaf ; Workspace.Map.BUILDINGS.RoundBuilding.BottomBase.Interior.Decors.Bush.Bush ; Workspace.Map.BUILDINGS.RoundBuilding.BottomBase.Interior.Decors.Bush.Bush
+[Lever] count=4 | samples: Workspace.Nightbound.Gates.Hatch.Button ; Workspace.Nightbound.Gates.Hatch.Button ; Workspace.Nightbound.Gates.Hatch.Button
+[Lights] count=1448 | samples: Workspace.Map.BUILDINGS.Dock.Light.ShortLight.Model.Light ; Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.LitWindows.Folder.Neon ; Workspace.Map.BUILDINGS.DistantBuilding.Lights.Light.Model.Light
+[LockedRooms] count=6 | samples: Workspace.Nightbound.Gates.Hatch ; Workspace.Nightbound.Gates.Hatch ; Workspace.Nightbound.Gates.Hatch
+[Loot] count=141 | samples: Workspace.Map.Loot.DuffelBag ; Workspace.Map.Loot.DuffelBag ; Workspace.Map.Loot.CashRegister
+[MapMarks] count=108 | samples: Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Map.Marks.??? ; Players.TheGamingHI1.PlayerGui.MainGui.Minimap.MinimapCore.Maps.Office Entrance ; Workspace.Map.BUILDINGS.BarricadedPawnShop.Map.Marks.Boarded Pawn Shop
+[Merchants] count=35 | samples: Workspace.Shops.Machine.Shops.Machine.Shop ; Workspace.Shops.Machine.Shops.Machine.Shop ; Workspace.Shops.Machine.Shops.Machine.Shop
+[NB_Spike] count=366 | samples: Workspace.Nightbound.ActBlockades.Blockade2.Model.Model.Cube.005 ; Workspace.Nightbound.ActBlockades.Blockade1.Model.Cube.005 ; Workspace.Nightbound.ActBlockades.Blockade3.Model.Cube.003
+[NPC] count=12 | samples: Workspace.NPCs.Custom.Nightbound Wraith ; Workspace.NPCs.Custom.Nightbound Wraith ; Workspace.NPCs.Custom.Nightbound Wraith
+[NPC_Ignore] count=52 | samples: Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Decors.Trolly.Trolly.Trolly ; Workspace.Map.StreetDecors.Fence.Meshes/NewProps_Fence ; Workspace.Map.BUILDINGS.HOTEL.Interior.Decors.Extras.Trolly
+[NPC_Interactable_Doors] count=3 | samples: Workspace.Map.BUILDINGS.HOTEL.BetweenPillars.BetweenPillar2.DoubleMetalDoorProp.PathModifier ; Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.PathModifier ; Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.PathModifier
+[NightVisionEffect] count=2 | samples: ReplicatedStorage.GunStorage.Assets.Attachments.Laser.Dot.FullBeam ; ReplicatedStorage.GunStorage.Assets.Attachments.Laser.Dot.BeamTrail
+[ParkourLedge] count=2 | samples: Workspace.Map.BUILDINGS.Dock.Decors.Containers.Container.Base.Parkour.ParkourLedge ; Workspace.Map.BUILDINGS.Dock.Decors.Containers.Container.Base.Parkour.ParkourLedge
+[PyreblastPool] count=0 | samples: 
+[RoomGas] count=0 | samples: 
+[ShakeOrigin] count=0 | samples: 
+[Snow] count=1164 | samples: Workspace.Snow.Cylinder ; Workspace.Snow.Part ; Workspace.Snow.Part
+[SnowHide] count=24 | samples: Workspace.Map.Roads.Model.Part.Texture ; Workspace.Map.Roads.Model.Part.Texture ; Workspace.Map.Roads.Model.Part.Texture
+[SphereZone] count=0 | samples: 
+[VendingStore] count=13 | samples: Workspace.Nightbound.Vending.Random ; Workspace.Nightbound.Vending.Random ; Workspace.Nightbound.Vending.Random
+[Waypoint] count=23 | samples: Workspace.Nightbound.Ammo.AmmoStation.Base ; Workspace.Nightbound.Vending.Random.Base ; Workspace.Nightbound.Ammo.AmmoStation.Base
+[WindShake] count=313 | samples: Workspace.Map.StreetDecors.SideWalkDecors.SideWalkDecor.Decors.Tree.Leaves ; Workspace.Map.StreetDecors.Nature.Trees.Tree.Leaves ; Workspace.Map.StreetDecors.Nature.Trees.Tree.Leaves
+[Zipline] count=2 | samples: Workspace.ZipLines.Zipline.Zip ; Workspace.ZipLines.Zipline.Zip
+[ZoneCenter] count=0 | samples: 
+[Zones] count=39 | samples: ReplicatedStorage.Areas.??? ; ReplicatedStorage.Areas.Lakeshore Dock ; ReplicatedStorage.Areas.Grand Avenue
+[align-x-center] count=37 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer3.MenuButton ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.TitleBar.LayoutToggleButton.ListLayoutButton ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.addFriend.Text
+[align-y-center] count=68 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer3 ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.TitleBar.LayoutToggleButton.ListLayoutButton ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.TitleBar
+[anchor-center-center] count=12 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.block.Icon.Icon ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.inspect.Icon.Icon ; CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Icon.Icon
+[anchor-center-left] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.RobuxContainer
+[anchor-center-right] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton
+[aspect-1-1] count=1 | samples: CoreGui.TopBarApp.TopBarApp.UnibarLeftFrame.UnibarMenu.2.Unibar.3.nine_dot.WhatsNewAnchor.IntegrationIconFrame.IntegrationIcon.TriggerPoint
+[auto-x] count=20 | samples: CoreGui.HeadsetDisconnectedDialog.Overlay.Alert.AlertContents.Footer.Buttons.1.Text ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer2.MenuButton
+[auto-xy] count=38 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.HeaderRow.UnibarList.toggle_mic_mute ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.TitleBar.Title ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.BelowFoldList.music_entrypoint.Label
+[auto-y] count=20 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.HeaderRow ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.HeaderRow.Leading ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.RobuxContainer.RobuxAmount
+[bg-action-soft-emphasis] count=1 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer3.MenuButton
+[bg-action-standard] count=11 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer1.MenuButton ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.report ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.inspect
+[bg-shift-100] count=1 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.TitleBar.LayoutToggleButton
+[bg-shift-300] count=1 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.TitleBar.LayoutToggleButton.ListLayoutButton
+[bg-surface-200] count=5 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.CoreButtonRow.muteAll ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.CoreButtonRow.inviteFriends
+[clip] count=7 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton.Button ; CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Progress.LeftGradient ; CoreGui.HeadsetDisconnectedDialog.Overlay.Alert.AlertContents.Footer.Buttons.1
+[col] count=15 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.SessionActionButtons.SessionActions ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.NameContainer
+[content-action-soft-emphasis] count=1 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer3.MenuButton.ButtonText
+[content-action-standard] count=3 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer1.MenuButton.ButtonText ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.SessionActionButtons.SessionActions.RespawnButton.Text ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.BottomButtonFrame.MenuButtons.MenuButtonContainer2.MenuButton.ButtonText
+[content-default] count=2 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.HeaderRow.Leading.ExperienceNameContainer.CreatorRow.CreatorName ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.PeopleHeader.TitleBar.Title
+[content-emphasis] count=15 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.BelowFoldList.avatar_switcher.Label ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.RobuxContainer.RobuxAmount ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.BelowFoldList.music_entrypoint.Label
+[content-muted] count=3 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.NameContainer.UserName ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.NameContainer.UserName ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.NameContainer.UserName
+[data-testid=--foundation-avatar] count=3 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.Avatar ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.Avatar ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.Avatar
+[data-testid=--foundation-avatar--image] count=3 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.Avatar.Image ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.Avatar.Image ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.LeftContent.Avatar.Image
+[data-testid=--foundation-button] count=4 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton.Button ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.addFriend.Text ; CoreGui.HeadsetDisconnectedDialog.Overlay.Alert.AlertContents.Footer.Buttons.1
+[data-testid=--foundation-button--corner-radius] count=4 | samples: CoreGui.HeadsetDisconnectedDialog.Overlay.Alert.AlertContents.Footer.Buttons.1.CornerRadius ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.addFriend.Text.CornerRadius ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.addFriend.Text.CornerRadius
+[data-testid=--foundation-button--flex-item] count=3 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.addFriend.Text.FlexItem ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.addFriend.Text.FlexItem ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton.Button.FlexItem
+[data-testid=--foundation-button--stroke] count=2 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton.Button.Stroke ; CoreGui.HeadsetDisconnectedDialog.Overlay.Alert.AlertContents.Footer.Buttons.1.Stroke
+[data-testid=--foundation-button--text] count=4 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.addFriend.Text.Text ; CoreGui.HeadsetDisconnectedDialog.Overlay.Alert.AlertContents.Footer.Buttons.1.Text ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton.Button.Text
+[data-testid=--foundation-divider] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.FooterDivider.DividerBleed.Divider
+[data-testid=--foundation-icon] count=21 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.Children.FrontButton.ImageButton.Frame.ImageLabel ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.HeaderRow.Leading.ExperienceNameContainer.CreatorRow.VerifiedBadge.Backplate ; CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.BelowFoldList.help.IconContainer.Icon
+[data-testid=--foundation-icon-button] count=9 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.block.Icon ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.block.Icon ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.inspect.Icon
+[data-testid=--foundation-icon-button--corner-radius] count=9 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.block.Icon.CornerRadius ; CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Icon.CornerRadius ; CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.SendButtonContainer.SendButton.CornerRadius
+[data-testid=--foundation-icon-button--icon] count=9 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.block.Icon.Icon ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.inspect.Icon.Icon ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.inspect.Icon.Icon
+[data-testid=--foundation-icon-button--padding] count=9 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.inspect.Icon.Padding ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.report.Icon.Padding ; CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.SendButtonContainer.SendButton.Padding
+[data-testid=--foundation-icon-button--stroke] count=9 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.block.Icon.Stroke ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.inspect.Icon.Stroke ; CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page.People.PeopleList.PersonRow.RowContent.RightContent.PersonButtonRow.report.Icon.Stroke
+[data-testid=--foundation-popover--anchor] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.presetFlyOutWrapper.Anchor
+[data-testid=--foundation-progress] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Progress
+[data-testid=--foundation-progress--end-cap] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Progress.EndCap
+[data-testid=--foundation-progress--left-gradient] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Progress.LeftGradient
+[data-testid=--foundation-progress--right-gradient] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Progress.RightGradient
+[data-testid=--foundation-progress--start-cap] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.fillArea.chatInputBar.ChatInputBarV2.Container.InputGroup.StopCountdown.Progress.StartCap
+[data-testid=--foundation-scroll-view] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent
+[data-testid=--in-experience-side-sheet-button-leave] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.SessionActionButtons.SessionActions.LeaveButton
+[data-testid=--in-experience-side-sheet-button-leave--list-layout] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.SessionActionButtons.SessionActions.LeaveButton.ListLayout
+[data-testid=--in-experience-side-sheet-button-respawn] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.SessionActionButtons.SessionActions.RespawnButton
+[data-testid=--in-experience-side-sheet-button-respawn--list-layout] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.SessionActionButtons.SessionActions.RespawnButton.ListLayout
+[data-testid=--social-exp-chat-button-send-quick-words] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.presetFlyOutWrapper.Anchor.AnchorWrapper.Button
+[data-testid=--social-exp-chat-button-send-quick-words--corner-radius] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.presetFlyOutWrapper.Anchor.AnchorWrapper.Button.CornerRadius
+[data-testid=--social-exp-chat-button-send-quick-words--flex-item] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.presetFlyOutWrapper.Anchor.AnchorWrapper.Button.FlexItem
+[data-testid=--social-exp-chat-button-send-quick-words--stroke] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.presetFlyOutWrapper.Anchor.AnchorWrapper.Button.Stroke
+[data-testid=--social-exp-chat-button-send-quick-words--text] count=1 | samples: CoreGui.ExperienceChat.appLayout.chatInputRow.presetFlyOutWrapper.Anchor.AnchorWrapper.Button.Text
+[data-testid=FreeTrialChipHost] count=1 | samples: CoreGui.TopBarApp.TopBarApp.FreeTrialChipHost
+[data-testid=buy-robux-button-container] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton
+[data-testid=buy-robux-button-container--size-constraint] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.BuyRobuxButton.SizeConstraint
+[data-testid=drawer-root] count=1 | samples: CoreGui.Drawer.DrawerContent
+[data-testid=experience-creator-verified-badge] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.HeaderRow.Leading.ExperienceNameContainer.CreatorRow.VerifiedBadge
+[data-testid=mainView] count=1 | samples: CoreGui.RobloxGui.SettingsClippingShield.SettingsShield.MenuContainer.Page.PageViewClipper.PageView.PageViewInnerFrame.peoplepage.FocusRoot.Page
+[data-testid=robux-container] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.RobuxContainer
+[data-testid=robux-icon] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.RobuxContainer.RobuxIcon
+[data-testid=robux-pill] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill
+[data-testid=robux-pill--corner-radius] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.CornerRadius
+[data-testid=robux-pill--stroke] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.ScrollableContent.ScrollingFrame.TopWidgets.RobuxWidget.RobuxPill.Stroke
+[data-testid=side-sheet-footer-divider] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.FooterDivider
+[data-testid=side-sheet-footer-divider-bleed] count=1 | samples: CoreGui.Drawer.DrawerContent.DrawerAnimatedFrame.DrawerContent.1.Content.SideSheetPanel.Footer.FooterDivider.DividerBleed
+... truncated (66 more tags)
+
+## 3. WORKSPACE TOP-LEVEL STRUCTURE
+[Folder] ActiveTasks (children=0: models=0, parts=0, hums=0, prompts=0)
+[Folder] AirdropSpots (children=4: models=0, parts=4, hums=0, prompts=0)
+[Model] ArenaDetails (children=20: models=5, parts=15, hums=0, prompts=0)
+  [Model] Tree (children=7: models=0, parts=7, hums=0, prompts=0)
+  [Model] Tree (children=7: models=0, parts=7, hums=0, prompts=0)
+  [Model] Tree (children=7: models=0, parts=7, hums=0, prompts=0)
+  [Model] Tree (children=7: models=0, parts=7, hums=0, prompts=0)
+  [Model] Tree (children=7: models=0, parts=7, hums=0, prompts=0)
+[Folder] CameraPoints (children=6: models=0, parts=6, hums=0, prompts=0)
+[Folder] Chars (children=3: models=3, parts=0, hums=0, prompts=0)
+  [Model] DodinhBSBUU (children=31: models=0, parts=11, hums=1, prompts=0) | tags=[Hitbox] | attrs={AppearanceLoaded=true, CanSprintReload=true, CombatRollCooldownUntil=1796527275.02, Crouching=false, DisplayName="Jhbs", FireHydrantCooldown=false, GearPrepared=true, InDanger=true, NBTraining_DamageReduction=8.99999949e+09, 0.0500000007, NBTraining_RagdollReduction=8.99999949e+09, 0.200000003, NBTraining_RecoilReduction=8.99999949e+09, 0.200000003, NBTraining_SlideSpeed=8.99999949e+09, -0.0500000007, NBTraining_SpreadReduction=8.99999949e+09, 0.600000024, NBTraining_Vulnerability=8.99999949e+09, 0.200000003, NBTraining_Walkspeed=8.99999949e+09, 0.0500000007, NB_CarrySpace=0.500999987, 5, NB_Vulnerability=0.500999987, 0.699999988, NightboundTrainingHealthApplied=true, OverrideReloadingMovementSpeed=1, PartyColor=Color3(1.00, 0.39, 0.00), PartyIcon="rbxassetid://121649527488106", PauseBounty=true, RushPVE=true, ServerCrouching=false, ServerSprinting=true, Sprinting=true, TFERole="Survivor"}
+    [Folder] CurrentGear (children=0: models=0, parts=0, hums=0, prompts=0)
+    [Folder] Holsters (children=2: models=2, parts=0, hums=0, prompts=0)
+  [Model] TheGamingHI1 (children=30: models=0, parts=11, hums=1, prompts=0) | tags=[Hitbox] | attrs={AppearanceLoaded=true, AutoRotate=true, CanParkourMove=true, CanSprintReload=true, CombatRollCooldownUntil=1796527265.94, Crouching=false, DisplayName="TheGamingHI1", Falling=false, GearPrepared=true, InDanger=true, NB_Vulnerability=0.500999987, 0.699999988, NightboundTrainingHealthApplied=true, OverWeightCapacity=0, OverrideReloadingMovementSpeed=1, PartyColor=Color3(1.00, 0.22, 0.22), PartyIcon="rbxassetid://98304995562310", PauseBounty=true, RotateChar=false, RushPVE=true, ServerCrouching=false, ServerSprinting=false, Sprinting=false, TFERole="Survivor"}
+    [Folder] CurrentGear (children=0: models=0, parts=0, hums=0, prompts=0)
+    [Folder] Holsters (children=1: models=1, parts=0, hums=0, prompts=0)
+  [Model] kazxtem (children=30: models=0, parts=11, hums=1, prompts=0) | tags=[Hitbox] | attrs={AppearanceLoaded=true, CanSprintReload=true, Carrying=false, Crouching=false, DisplayName="kazxtem", GearPrepared=true, InDanger=true, NBTraining_AimSpeed=8.99999949e+09, 0.5, NBTraining_ChamberSpeed=8.99999949e+09, -0.600000024, NBTraining_FireRate=8.99999949e+09, 0.150000006, NBTraining_PrepareSpeed=8.99999949e+09, 0.400000006, NBTraining_RecoilReduction=8.99999949e+09, -0.25, NBTraining_ReloadSpeed=8.99999949e+09, -0.0599999987, NB_Vulnerability=0.000999987125, 0.699999988, NightboundTrainingHealthApplied=true, OverrideReloadingMovementSpeed=1, PartyColor=Color3(0.00, 1.00, 1.00), PartyIcon="rbxassetid://74149826408434", PauseBounty=true, RushPVE=true, ServerAiming=false, ServerCrouching=false, ServerSprinting=true, Sprinting=true, TFERole="Survivor"}
+    [Folder] CurrentGear (children=0: models=0, parts=0, hums=0, prompts=0)
+    [Folder] Holsters (children=2: models=2, parts=0, hums=0, prompts=0)
+[Folder] CrystalshardFX (children=0: models=0, parts=0, hums=0, prompts=0)
+[Folder] Debris (children=11: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Airdrop (children=0: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Blood (children=0: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Boombox (children=0: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Guis (children=3: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Guns (children=1500: models=0, parts=1500, hums=0, prompts=0)
+  [Folder] Hitboxes (children=1: models=0, parts=1, hums=0, prompts=0)
+  [Folder] Loot (children=0: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Misc (children=1: models=0, parts=1, hums=0, prompts=0)
+  [Folder] Nav (children=0: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Throwables (children=0: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Weather (children=0: models=0, parts=0, hums=0, prompts=0)
+[Folder] Entries (children=3: models=3, parts=0, hums=0, prompts=0)
+  [Model] Cargo Watch Log (children=2: models=0, parts=2, hums=0, prompts=0) | tags=[Entries]
+  [Model] Janitor’s Messages (children=2: models=0, parts=2, hums=0, prompts=0) | tags=[Entries]
+  [Model] Nest Observation Log (children=2: models=0, parts=2, hums=0, prompts=0) | tags=[Entries]
+[Folder] LandingPads (children=1: models=1, parts=0, hums=0, prompts=0)
+  [Model] MapFloor (children=2: models=0, parts=2, hums=0, prompts=0)
+[Folder] LanternFX (children=0: models=0, parts=0, hums=0, prompts=0)
+[Folder] NPCs (children=3: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Custom (children=12: models=12, parts=0, hums=0, prompts=0)
+    [Model] Nightbound Wraith (children=19: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-141.58, -6.37, -459.20), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#1", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=18: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-312.34, -6.37, -488.28), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#8", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=18: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-184.42, -6.37, -473.76), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#7", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=18: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-309.12, -7.63, -488.25), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#9", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=18: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-146.72, -6.37, -499.20), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#10", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=17: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-137.22, -6.38, -454.18), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#11", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=20: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-188.29, -2.63, -472.25), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#6", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=19: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-244.00, -36.27, -519.30), HairColor=Color3(0.00, 0.00, 0.00), LungeCooldown=9165, NPC_ID="Nightbound Wraith#4", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=20: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-141.19, -6.38, -459.82), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#5", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=19: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-148.50, -6.37, -497.88), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#2", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=20: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-199.52, 1.79, -563.38), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#3", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+    [Model] Nightbound Wraith (children=17: models=1, parts=7, hums=1, prompts=0) | tags=[ActiveCharacter,Hitbox,NPC] | attrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-334.39, -36.37, -513.77), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#12", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true}
+  [Folder] Hostile (children=0: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Other (children=0: models=0, parts=0, hums=0, prompts=0)
+[Folder] PlayerNightboundVision (children=0: models=0, parts=0, hums=0, prompts=0)
+[Folder] PyreblastFX (children=0: models=0, parts=0, hums=0, prompts=0)
+[Folder] Shops (children=7: models=7, parts=0, hums=0, prompts=0)
+  [Model] Machine (children=2: models=0, parts=0, hums=0, prompts=0) | attrs={UnlockAct=4}
+    [Folder] Details (children=3: models=0, parts=3, hums=0, prompts=0)
+    [Folder] Shops (children=5: models=5, parts=0, hums=0, prompts=0)
+  [Model] Machine (children=2: models=0, parts=0, hums=0, prompts=0) | attrs={UnlockAct=4}
+    [Folder] Details (children=3: models=0, parts=3, hums=0, prompts=0)
+    [Folder] Shops (children=5: models=5, parts=0, hums=0, prompts=0)
+  [Model] Machine (children=2: models=0, parts=0, hums=0, prompts=0)
+    [Folder] Details (children=3: models=0, parts=3, hums=0, prompts=0)
+    [Folder] Shops (children=5: models=5, parts=0, hums=0, prompts=0)
+  [Model] Machine (children=2: models=0, parts=0, hums=0, prompts=0) | attrs={UnlockAct=3}
+    [Folder] Details (children=3: models=0, parts=3, hums=0, prompts=0)
+    [Folder] Shops (children=5: models=5, parts=0, hums=0, prompts=0)
+  [Model] Machine (children=2: models=0, parts=0, hums=0, prompts=0) | attrs={UnlockAct=3}
+    [Folder] Details (children=3: models=0, parts=3, hums=0, prompts=0)
+    [Folder] Shops (children=5: models=5, parts=0, hums=0, prompts=0)
+  [Model] Machine (children=2: models=0, parts=0, hums=0, prompts=0) | attrs={UnlockAct=4}
+    [Folder] Details (children=3: models=0, parts=3, hums=0, prompts=0)
+    [Folder] Shops (children=5: models=5, parts=0, hums=0, prompts=0)
+  [Model] Machine (children=2: models=0, parts=0, hums=0, prompts=0) | attrs={UnlockAct=4}
+    [Folder] Details (children=3: models=0, parts=3, hums=0, prompts=0)
+    [Folder] Shops (children=5: models=5, parts=0, hums=0, prompts=0)
+[Folder] Snow (children=1164: models=0, parts=1164, hums=0, prompts=0)
+[Folder] SoundZones (children=9: models=0, parts=7, hums=0, prompts=0)
+  [Folder] Events (children=2: models=0, parts=2, hums=0, prompts=0)
+  [Folder] Fire (children=6: models=0, parts=6, hums=0, prompts=0)
+[Folder] Spawns (children=1: models=0, parts=1, hums=0, prompts=0)
+[Folder] Traps (children=2: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Electricity (children=10: models=10, parts=0, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+    [Model] PowerBoxTrap (children=4: models=2, parts=1, hums=0, prompts=0)
+  [Folder] Explosive (children=25: models=0, parts=25, hums=0, prompts=0)
+[Folder] ZipLines (children=2: models=0, parts=0, hums=0, prompts=0)
+  [Folder] Zipline (children=3: models=2, parts=1, hums=0, prompts=0)
+    [Model] Zipline Pole (children=6: models=0, parts=6, hums=0, prompts=0)
+    [Model] Zipline Pole (children=6: models=0, parts=6, hums=0, prompts=0)
+  [Folder] Zipline (children=3: models=2, parts=1, hums=0, prompts=0)
+    [Model] Zipline Pole (children=6: models=0, parts=6, hums=0, prompts=0)
+    [Model] Zipline Pole (children=6: models=0, parts=6, hums=0, prompts=0)
+
+## 4. ZOMBIE / NON-PLAYER HUMANOID MODELS
+Total non-player Humanoid models: 12 | Distinct groups: 1
+  Group: Workspace.NPCs.Custom/Nightbound Wraith | count=12
+Detailed Samples:
+  [1] Path=Workspace.NPCs.Custom.Nightbound Wraith | HP=10/10 | WalkSpeed=25.60 | Dist=156.1
+      Tags=ActiveCharacter,Hitbox,NPC | HumTags=none
+      ModelAttrs={AnimationPack="Nightbound", CantGetDowned=true, Faction="Nightbound", FinisherCosmetic="Nightbound", Focus=(-141.58, -6.37, -459.20), HairColor=Color3(0.00, 0.00, 0.00), NPC_ID="Nightbound Wraith#1", PrimaryColor=Color3(1.00, 0.35, 0.35), WeakSwingPriority=true} | HumAttrs={none}
+      Parts=[Head, HumanoidRootPart, Torso] | Values=[Scarf.Handle.OriginalSize=(1.60, 1.40, 1.40), Hair2.Handle.OriginalSize=(1.42, 0.87, 1.41), Nightbound Wraith={0, 0, 0}, {0, 0, 0}]
+
+## 5. EQUIPPED & BACKPACK TOOLS (WEAPON CONFIGS)
+No Tools found in Character, Backpack, or StarterPack.
+
+## 6. PROXIMITY PROMPTS
+Total ProximityPrompts in Workspace: 333
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=40.3 | Action="PURPLE KEYCARD" | Object="" | Name=ReadKeycard | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.Gates.Gate.KeycardReader.Body.ReadKeycard
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=40.6 | Action="" | Object="" | Name=PickUpObject | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.Gates.FirstGateGenerator.Fuel.FuelBarrel.PickUpObject
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=76.4 | Action="" | Object="" | Name=PickUpObject | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.Gates.FirstGateGenerator.Fuel.FuelBarrel.PickUpObject
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=84.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Case.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=85.2 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=85.5 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.Case.Lid.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=86.4 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=86.8 | Action="ADD FUEL" | Object="FUEL 37/100" | Name=StartGenerator | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.Gates.FirstGateGenerator.KeycardReader.Generator.Attachment.StartGenerator
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=89.9 | Action="$500" | Object="" | Name=ActivateTrap | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Traps.Electricity.PowerBoxTrap.PowerBox.ActivateTrap
+  Enabled=true | Hold=5 | MaxDist=5 | Dist=91.3 | Action="" | Object="" | Name=SafeRoom | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.SafeRoomGates.EmergencyExit.PropDoor.Frame.Attachment.SafeRoom
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=92.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.SideObjectives.ClubRescue.LootCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=98.9 | Action="" | Object="" | Name=Custom | WorkPosition=false | Tags=[] | Attrs={Setup=true} | Path=Workspace.Nightbound.Stations.RadioStation.Base.Attachment.Custom
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=108.4 | Action="$500" | Object="" | Name=ActivateTrap | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Traps.Electricity.PowerBoxTrap.PowerBox.ActivateTrap
+  Enabled=true | Hold=0.50 | MaxDist=4.17 | Dist=121.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=122.8 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=123.3 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=true | Hold=1 | MaxDist=5.76 | Dist=125.3 | Action="" | Object="" | Name=GetEntry | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Entries.Cargo Watch Log.Screen.GetEntry
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=128.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=129.7 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.SpecialCrate.Base.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=130.1 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=130.5 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.SpecialCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=134.2 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.SpecialCrate.Base.Lockpick.LockMinigame
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=134.4 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=134.5 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.SpecialCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=136.3 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=136.4 | Action="$5000" | Object="" | Name=ActivateTrap | WorkPosition=false | Tags=[] | Attrs={Cost=5000} | Path=Workspace.Traps.Electricity.PowerBoxTrap.PowerBox.ActivateTrap
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=136.7 | Action="$1000" | Object="" | Name=BuyActionPrompt | WorkPosition=false | Tags=[] | Attrs={Cost=1000} | Path=Workspace.Nightbound.Gates.Hatch.Button.Base.Attachment.BuyActionPrompt
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=136.8 | Action="" | Object="" | Name=Custom | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Nightbound.Gates.Hatch.Button.Base.Custom
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=136.9 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.MedBox.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=137.4 | Action="" | Object="" | Name=AmmoBox | WorkPosition=false | Tags=[] | Attrs={Cost=3000, DoNotDespawn=true} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoBox
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=137.4 | Action="" | Object="" | Name=AmmoStation | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoStation
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=137.4 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=138.9 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=140.1 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Unlocked=true} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=140.3 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=140.8 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=145.5 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.SpecialCrate.Base.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=146.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.SpecialCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=146.6 | Action="" | Object="" | Name=PickUpObject | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.Gates.FirstGateGenerator.Fuel.FuelBarrel.PickUpObject
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=148.7 | Action="" | Object="" | Name=VendingStore | WorkPosition=false | Tags=[] | Attrs={Cost=3000, Stock=10, Type="WeaponAP"} | Path=Workspace.Nightbound.Vending.Random.Base.VendingStore
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=148.8 | Action="" | Object="" | Name=AmmoBox | WorkPosition=false | Tags=[] | Attrs={Cost=3000, DoNotDespawn=true} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoBox
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=148.8 | Action="" | Object="" | Name=AmmoStation | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoStation
+  Enabled=true | Hold=0.50 | MaxDist=3.46 | Dist=156.0 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=3.46 | Dist=156.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=3.46 | Dist=156.2 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=5 | MaxDist=5 | Dist=159.6 | Action="" | Object="" | Name=SafeRoom | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.SafeRoomGates.EmergencyExit.PropDoor.Frame.Attachment.SafeRoom
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=160.9 | Action="" | Object="" | Name=VendingStore | WorkPosition=false | Tags=[] | Attrs={Cost=5000, Stock=10, Type="WeaponBooster"} | Path=Workspace.Nightbound.Vending.Random.Base.VendingStore
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=167.6 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.MedBox.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=179.8 | Action="" | Object="" | Name=AmmoBox | WorkPosition=false | Tags=[] | Attrs={Cost=3000, DoNotDespawn=true} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoBox
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=179.8 | Action="" | Object="" | Name=AmmoStation | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoStation
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=185.1 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.BunkerCrate.Base.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=185.9 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.BunkerCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=5 | MaxDist=5 | Dist=198.2 | Action="" | Object="" | Name=SafeRoom | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.SafeRoomGates.EmergencyExit.PropDoor.Frame.Attachment.SafeRoom
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=203.3 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.Case.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=204.4 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Case.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=218.0 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=227.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.BunkerCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=228.7 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.BunkerCrate.Base.Lockpick.LockMinigame
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=241.4 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=243.2 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=244.4 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=247.0 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=247.1 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=247.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.BunkerCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=247.9 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=247.9 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Unlocked=true} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=248.1 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.BunkerCrate.Base.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=248.5 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=249.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=249.7 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Unlocked=true} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=250.9 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.BunkerCrate.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=251.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=251.4 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Unlocked=true} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=252.2 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.BunkerCrate.Base.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=252.8 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=254.4 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Unlocked=true} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=255.7 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=256.9 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=258.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=261.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=262.5 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=264.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=264.9 | Action="" | Object="" | Name=AmmoBox | WorkPosition=false | Tags=[] | Attrs={Cost=3000, DoNotDespawn=true} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoBox
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=264.9 | Action="" | Object="" | Name=AmmoStation | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoStation
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=265.4 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=270.0 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=271.8 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=276.4 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=5 | MaxDist=5 | Dist=276.6 | Action="" | Object="" | Name=SafeRoom | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Nightbound.SafeRoomGates.EmergencyExit.PropDoor.Frame.Attachment.SafeRoom
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=277.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=277.9 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Door2.Frame.BackKnob.OpenDoor
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=278.3 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.BackKnob.OpenDoor
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=278.3 | Action="" | Object="" | Name=LockDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.LockPos.LockDoor
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=278.4 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Door2.Frame.FrontKnob.OpenDoor
+  Enabled=true | Hold=0.50 | MaxDist=0 | Dist=278.6 | Action="" | Object="" | Name=Lockpick | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.Lockpick.Lockpick
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=278.8 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.FrontKnob.OpenDoor
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=279.9 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.MedBox.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=288.0 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=288.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Case.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=288.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=288.5 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.Case.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=297.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Case.LootBase.OpenLootTable
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=298.6 | Action="" | Object="" | Name=VendingStore | WorkPosition=false | Tags=[] | Attrs={Cost=3000, Stock=10, Type="WeaponAP"} | Path=Workspace.Nightbound.Vending.Random.Base.VendingStore
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=298.7 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75, Unlocked=true} | Path=Workspace.Map.Loot.Case.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=303.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.BunkerCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=305.2 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.BunkerCrate.Base.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=314.4 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Vehicles.Trucks.Lootable.DefaultTruck.Load.BackGate.Gate.Lockpick.LockMinigame
+  Enabled=false | Hold=1 | MaxDist=5 | Dist=314.9 | Action="" | Object="" | Name=Custom | WorkPosition=false | Tags=[] | Attrs={Setup=true} | Path=Workspace.Nightbound.Stations.ExtractionPillar.Base.Attachment.Custom
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=315.4 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=317.6 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Door2.Frame.BackKnob.OpenDoor
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=318.1 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.BackKnob.OpenDoor
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=318.1 | Action="" | Object="" | Name=LockDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.LockPos.LockDoor
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=318.1 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Door2.Frame.FrontKnob.OpenDoor
+  Enabled=true | Hold=0.50 | MaxDist=0 | Dist=318.4 | Action="" | Object="" | Name=Lockpick | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.Lockpick.Lockpick
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=318.5 | Action="" | Object="" | Name=OpenDoor | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.BUILDINGS.HOTEL.Doors.DoubleMetalDoor.Frame.FrontKnob.OpenDoor
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=318.7 | Action="" | Object="" | Name=Custom | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Nightbound.Gates.Hatch.Button.Base.Custom
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=319.1 | Action="$1000" | Object="" | Name=BuyActionPrompt | WorkPosition=false | Tags=[] | Attrs={Cost=1000} | Path=Workspace.Nightbound.Gates.Hatch.Button.Base.Attachment.BuyActionPrompt
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=321.6 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=322.8 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=323.2 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=323.6 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=326.8 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=326.8 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=327.7 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0 | MaxDist=5 | Dist=329.6 | Action="" | Object="" | Name=OpenShop | WorkPosition=false | Tags=[] | Attrs={Disabled=true} | Path=Workspace.Shops.Machine.Shops.Machine.Shop.OpenShop
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=330.7 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=332.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=333.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=333.5 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Unlocked=true} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=334.3 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.CashRegister.Drawer.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=4.17 | Dist=337.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=338.1 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75} | Path=Workspace.Map.Loot.BunkerCrate.Base.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=339.8 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.BunkerCrate.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=4.17 | Dist=340.1 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=350.6 | Action="" | Object="" | Name=VendingStore | WorkPosition=false | Tags=[] | Attrs={Cost=2000, Stock=10, Type="CharacterBooster"} | Path=Workspace.Nightbound.Vending.Random.Base.VendingStore
+  Enabled=false | Hold=0.50 | MaxDist=3.66 | Dist=352.6 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=3.66 | Dist=353.2 | Action="LOCKPICK" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Safe.Lid.Lockpick.LockMinigame
+  Enabled=true | Hold=0.50 | MaxDist=3.05 | Dist=355.3 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=3.33 | Dist=357.9 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=359.5 | Action="" | Object="" | Name=VendingStore | WorkPosition=false | Tags=[] | Attrs={Cost=2000, Stock=10, Type="CharacterBooster"} | Path=Workspace.Nightbound.Vending.Random.Base.VendingStore
+  Enabled=true | Hold=0.50 | MaxDist=3.33 | Dist=359.6 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=3.33 | Dist=360.9 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=2.78 | Dist=364.5 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=1 | MaxDist=5 | Dist=365.5 | Action="$500" | Object="" | Name=ActivateTrap | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Traps.Electricity.PowerBoxTrap.PowerBox.ActivateTrap
+  Enabled=true | Hold=0.50 | MaxDist=2.78 | Dist=367.4 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=true | Hold=0.50 | MaxDist=3.05 | Dist=368.5 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.DuffelBag.LootBase.OpenLootTable
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=369.9 | Action="" | Object="" | Name=AmmoBox | WorkPosition=false | Tags=[] | Attrs={Cost=3000, DoNotDespawn=true} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoBox
+  Enabled=true | Hold=0.25 | MaxDist=5 | Dist=369.9 | Action="" | Object="" | Name=AmmoStation | WorkPosition=false | Tags=[] | Attrs={Cost=500} | Path=Workspace.Nightbound.Ammo.AmmoStation.Base.Attachment.AmmoStation
+  Enabled=true | Hold=0.50 | MaxDist=5 | Dist=375.7 | Action="OPEN" | Object="" | Name=LockMinigame | WorkPosition=false | Tags=[] | Attrs={Difficulty=0.75, Unlocked=true} | Path=Workspace.Map.Loot.Case.Lid.Lockpick.LockMinigame
+  Enabled=false | Hold=0.50 | MaxDist=5 | Dist=375.8 | Action="" | Object="" | Name=OpenLootTable | WorkPosition=false | Tags=[] | Attrs={none} | Path=Workspace.Map.Loot.Case.LootBase.OpenLootTable
+... truncated (183 more ProximityPrompts)
+
+## 7. TOUCH TRANSMITTER DROPS / PICKUPS
+Total TouchTransmitter drops (outside player char): 0
+
+## 8. CANDIDATE LOOT / CONTAINER FOLDERS
+Candidate folders/models matched: 457
+  [Folder] Workspace.AirdropSpots | children=4 | Tags=[] | Attrs={none} | samples=[Spot, Spot, Spot, Spot]
+  [Folder] Workspace.Debris.Airdrop | children=0 | Tags=[] | Attrs={none} | samples=[]
+  [Folder] Workspace.Debris.Boombox | children=0 | Tags=[] | Attrs={none} | samples=[]
+  [Folder] Workspace.Debris.Guns | children=1500 | Tags=[] | Attrs={none} | samples=[Arrow, Arrow, Arrow, Arrow, Arrow]
+  [Folder] Workspace.Debris.Hitboxes | children=1 | Tags=[] | Attrs={none} | samples=[WaterLeak]
+  [Folder] Workspace.Debris.Loot | children=0 | Tags=[] | Attrs={none} | samples=[]
+  [Model] Workspace.Map.BUILDINGS.BarricadedPawnShop | children=6 | Tags=[] | Attrs={none} | samples=[ExteriorBase, Decors, DesignedPillar, ExteriorWallDesign, Top/RoofBase]
+  [Model] Workspace.Map.BUILDINGS.BarricadedPawnShop.Map.Marks.Boarded Pawn Shop | children=8 | Tags=[MapMarks] | Attrs={Fov=12} | samples=[Ways, Elevation, Part, Part, Part]
+  [Model] Workspace.Map.BUILDINGS.BarricadedPawnShop.Map.Shape.Boarded Pawn Shop | children=1 | Tags=[MapMarks] | Attrs={OutsideShape=true} | samples=[Part]
+  [Model] Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Decors.Other.ToolBox | children=2 | Tags=[] | Attrs={none} | samples=[MeshPart, MeshPart]
+  [Model] Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Decors.Other.ToolBox | children=2 | Tags=[] | Attrs={none} | samples=[MeshPart, MeshPart]
+  [Model] Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Decors.Other.ToolBox | children=2 | Tags=[] | Attrs={none} | samples=[MeshPart, MeshPart]
+  [Model] Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Decors.Other.ToolBox | children=2 | Tags=[] | Attrs={none} | samples=[MeshPart, MeshPart]
+  [Model] Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Decors.Trolly.Trolly.ToolBox | children=2 | Tags=[] | Attrs={none} | samples=[MeshPart, MeshPart]
+  [Model] Workspace.Map.BUILDINGS.BuildingCornerSet.BigBuilding.Interior.Decors.Trolly.Trolly.ToolBox | children=2 | Tags=[] | Attrs={none} | samples=[MeshPart, MeshPart]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=3 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxBase, BoxBase]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=3 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxBase, BoxBase]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=3 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxBase, BoxBase]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=3 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxBase, BoxBase]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+  [Model] Workspace.Map.BUILDINGS.ClothingStore.Bottom.Base.Interior.ShoeRack.carboardbox | children=2 | Tags=[] | Attrs={none} | samples=[BoxBase, BoxLid]
+... truncated (427 more candidate folders)
+
+## 9. REMOTES (ReplicatedStorage, Workspace, LocalPlayer, StarterPack)
+Total Remotes/Bindables found: 220
+  [BindableEvent] Players.TheGamingHI1.NightboundPick
+  [BindableEvent] Players.TheGamingHI1.PlayerGui.TeleportGui.Show
+  [BindableEvent] ReplicatedStorage.Bar
+  [BindableEvent] ReplicatedStorage.Blood
+  [BindableEvent] ReplicatedStorage.CameraInput
+  [BindableEvent] ReplicatedStorage.CinematicMode
+  [BindableEvent] ReplicatedStorage.DA
+  [BindableEvent] ReplicatedStorage.DamageNumber
+  [BindableEvent] ReplicatedStorage.Events.Map.LocalWaypoint
+  [BindableEvent] ReplicatedStorage.Events.Map.RemoveLocalWaypoint
+  [BindableEvent] ReplicatedStorage.GunStorage.Events.ProjectileHit
+  [BindableEvent] ReplicatedStorage.Haptics
+  [BindableEvent] ReplicatedStorage.MinigameControls
+  [BindableEvent] ReplicatedStorage.Notify
+  [BindableEvent] ReplicatedStorage.OpenSettings
+  [BindableEvent] ReplicatedStorage.OpenShop
+  [BindableEvent] ReplicatedStorage.Ping
+  [BindableEvent] ReplicatedStorage.PreviewCosmetic
+  [BindableEvent] ReplicatedStorage.PromptPurchase
+  [BindableEvent] ReplicatedStorage.RegisterToolTip
+  [BindableEvent] ReplicatedStorage.RequestJump
+  [BindableEvent] ReplicatedStorage.SH
+  [BindableEvent] ReplicatedStorage.SI
+  [BindableEvent] ReplicatedStorage.SIT
+  [BindableEvent] ReplicatedStorage.SUP
+  [BindableEvent] ReplicatedStorage.SetZoom
+  [BindableEvent] ReplicatedStorage.TSH
+  [BindableEvent] ReplicatedStorage.ToggledInventory
+  [BindableEvent] ReplicatedStorage.ToggledMenu
+  [BindableEvent] ReplicatedStorage.ToggledMenuEnabled
+  [BindableEvent] ReplicatedStorage.ToggledSettings
+  [BindableEvent] ReplicatedStorage.ToggledSideBar
+  [BindableEvent] ReplicatedStorage.UI
+  [BindableEvent] ReplicatedStorage.UpdatedInputType
+  [BindableEvent] ReplicatedStorage.UpdatedSettings
+  [BindableEvent] ReplicatedStorage.Wind
+  [BindableEvent] ReplicatedStorage.WindShake
+  [BindableEvent] Workspace.Nightbound.Gates.FirstGateGenerator.KeycardReader.Activated
+  [BindableEvent] Workspace.Nightbound.Gates.Gate.KeycardReader.Activated
+  [BindableEvent] Workspace.Nightbound.Gates.Hatch.Button.Base.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Gates.Hatch.Button.Base.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Gates.Hatch.Button.Base.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Gates.Hatch.Button.Base.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.KeycardCrates.Keycard Crate.KeycardReader.Activated
+  [BindableEvent] Workspace.Nightbound.KeycardCrates.Keycard Crate.KeycardReader.Activated
+  [BindableEvent] Workspace.Nightbound.Stations.ExtractionPillar.Base.ActivateStation
+  [BindableEvent] Workspace.Nightbound.Stations.ExtractionPillar.Base.Attachment.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.ActivateStation
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.ActivateStation
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.ActivateStation
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.ActivateStation
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.ActivateStation
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.Attachment.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.Attachment.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.Attachment.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.Attachment.Custom.Activated
+  [BindableEvent] Workspace.Nightbound.Stations.RadioStation.Base.Attachment.Custom.Activated
+  [BindableFunction] ReplicatedStorage.AL
+  [BindableFunction] ReplicatedStorage.AddSideTab
+  [BindableFunction] ReplicatedStorage.CanPurchase
+  [BindableFunction] ReplicatedStorage.GetArea
+  [BindableFunction] ReplicatedStorage.GetPurchaseInformation
+  [BindableFunction] ReplicatedStorage.Prompt
+  [BindableFunction] ReplicatedStorage.SelectSideTab
+  [RemoteEvent] ReplicatedStorage.Events.Actions.Finish
+  [RemoteEvent] ReplicatedStorage.Events.Actions.Revive
+  [RemoteEvent] ReplicatedStorage.Events.Analytics.Onboarding
+  [RemoteEvent] ReplicatedStorage.Events.Challenges.Update
+  [RemoteEvent] ReplicatedStorage.Events.Cosmetics.Buy
+  [RemoteEvent] ReplicatedStorage.Events.Cosmetics.Equip
+  [RemoteEvent] ReplicatedStorage.Events.Cosmetics.NewCosmetic
+  [RemoteEvent] ReplicatedStorage.Events.Cosmetics.Unbox
+  [RemoteEvent] ReplicatedStorage.Events.Cosmetics.UpdateLocker
+  [RemoteEvent] ReplicatedStorage.Events.Cosmetics.UpdateShop
+  [RemoteEvent] ReplicatedStorage.Events.Dialogue.Event
+  [RemoteEvent] ReplicatedStorage.Events.Items.Drop
+  [RemoteEvent] ReplicatedStorage.Events.Items.Equip
+  [RemoteEvent] ReplicatedStorage.Events.Items.EquipGear
+  [RemoteEvent] ReplicatedStorage.Events.Items.SetHotkey
+  [RemoteEvent] ReplicatedStorage.Events.Items.Unequip
+  [RemoteEvent] ReplicatedStorage.Events.Items.UnequipGear
+  [RemoteEvent] ReplicatedStorage.Events.Items.UpdateGear
+  [RemoteEvent] ReplicatedStorage.Events.Items.Use
+  [RemoteEvent] ReplicatedStorage.Events.Leaderboard.GetLeaderboard
+  [RemoteEvent] ReplicatedStorage.Events.Loot.LootObject
+  [RemoteEvent] ReplicatedStorage.Events.Loot.Minigame
+  [RemoteEvent] ReplicatedStorage.Events.Loot.MinigameMistake
+  [RemoteEvent] ReplicatedStorage.Events.Loot.MinigameResult
+  [RemoteEvent] ReplicatedStorage.Events.Map.RemoveWaypoint
+  [RemoteEvent] ReplicatedStorage.Events.Map.Waypoint
+  [RemoteEvent] ReplicatedStorage.Events.NB.BackToLobby
+  [RemoteEvent] ReplicatedStorage.Events.NB.ContinueIntent
+  [RemoteEvent] ReplicatedStorage.Events.NB.CreateRun
+  [RemoteEvent] ReplicatedStorage.Events.NB.EquipWeapon
+  [RemoteEvent] ReplicatedStorage.Events.NB.FragmentUpdate
+  [RemoteEvent] ReplicatedStorage.Events.NB.JoinRandom
+  [RemoteEvent] ReplicatedStorage.Events.NB.NightboundPossess
+  [RemoteEvent] ReplicatedStorage.Events.NB.PickClass
+  [RemoteEvent] ReplicatedStorage.Events.NB.RequestPerkDraw
+  [RemoteEvent] ReplicatedStorage.Events.NB.SkipShop
+  [RemoteEvent] ReplicatedStorage.Events.NB.StartEarly
+  [RemoteEvent] ReplicatedStorage.Events.NB.UpdateActiveModifiers
+  [RemoteEvent] ReplicatedStorage.Events.NB.UpdateActivePods
+  [RemoteEvent] ReplicatedStorage.Events.NB.UpdateClassTerminal
+  [RemoteEvent] ReplicatedStorage.Events.NB.UpdateDifficulty
+  [RemoteEvent] ReplicatedStorage.Events.NB.UpdateMap
+  [RemoteEvent] ReplicatedStorage.Events.NB.UpdateModifiers
+  [RemoteEvent] ReplicatedStorage.Events.NB.UpdatePerks
+  [RemoteEvent] ReplicatedStorage.Events.NB.VoteRetry
+  [RemoteEvent] ReplicatedStorage.Events.Objectives.State
+  [RemoteEvent] ReplicatedStorage.Events.Party.Answer
+  [RemoteEvent] ReplicatedStorage.Events.Party.Invite
+  [RemoteEvent] ReplicatedStorage.Events.Party.Kick
+  [RemoteEvent] ReplicatedStorage.Events.Party.Leave
+  [RemoteEvent] ReplicatedStorage.Events.Party.Ping
+  [RemoteEvent] ReplicatedStorage.Events.Party.Update
+  [RemoteEvent] ReplicatedStorage.Events.Player.Alert
+  [RemoteEvent] ReplicatedStorage.Events.Player.Bash
+  [RemoteEvent] ReplicatedStorage.Events.Player.BuyUpgrade
+  [RemoteEvent] ReplicatedStorage.Events.Player.CamShake
+  [RemoteEvent] ReplicatedStorage.Events.Player.CarryCharacter
+  [RemoteEvent] ReplicatedStorage.Events.Player.Consumable
+  [RemoteEvent] ReplicatedStorage.Events.Player.Damage
+  [RemoteEvent] ReplicatedStorage.Events.Player.DamageDirection
+  [RemoteEvent] ReplicatedStorage.Events.Player.Dash
+  [RemoteEvent] ReplicatedStorage.Events.Player.DeathInfo
+  [RemoteEvent] ReplicatedStorage.Events.Player.DisableActions
+  [RemoteEvent] ReplicatedStorage.Events.Player.Downed
+  [RemoteEvent] ReplicatedStorage.Events.Player.DropMoney
+  [RemoteEvent] ReplicatedStorage.Events.Player.Flashbang
+  [RemoteEvent] ReplicatedStorage.Events.Player.GearAbility
+  [RemoteEvent] ReplicatedStorage.Events.Player.HitMarker
+  [RemoteEvent] ReplicatedStorage.Events.Player.KB
+  [RemoteEvent] ReplicatedStorage.Events.Player.KilledPlayer
+  [RemoteEvent] ReplicatedStorage.Events.Player.Negate
+  [RemoteEvent] ReplicatedStorage.Events.Player.Notify
+  [RemoteEvent] ReplicatedStorage.Events.Player.Parkour
+  [RemoteEvent] ReplicatedStorage.Events.Player.Popup
+  [RemoteEvent] ReplicatedStorage.Events.Player.ProgressGui
+  [RemoteEvent] ReplicatedStorage.Events.Player.Ragdoll
+  [RemoteEvent] ReplicatedStorage.Events.Player.Report
+  [RemoteEvent] ReplicatedStorage.Events.Player.Respawn
+  [RemoteEvent] ReplicatedStorage.Events.Player.SetCutscenePart
+  [RemoteEvent] ReplicatedStorage.Events.Player.SpectateReturn
+  [RemoteEvent] ReplicatedStorage.Events.Player.Stamina
+  [RemoteEvent] ReplicatedStorage.Events.Player.StaminaNeeded
+  [RemoteEvent] ReplicatedStorage.Events.Player.Teleport
+  [RemoteEvent] ReplicatedStorage.Events.Player.ThrowCharacter
+  [RemoteEvent] ReplicatedStorage.Events.Player.UpdateBadges
+  [RemoteEvent] ReplicatedStorage.Events.Player.UpdateJournal
+  [RemoteEvent] ReplicatedStorage.Events.Player.UpdateStates
+  [RemoteEvent] ReplicatedStorage.Events.Player.WalkSpeed
+  [RemoteEvent] ReplicatedStorage.Events.Player.Xp
+  [RemoteEvent] ReplicatedStorage.Events.Purchase.GiftTarget
+  [RemoteEvent] ReplicatedStorage.Events.Purchase.Update
+  [RemoteEvent] ReplicatedStorage.Events.Purchase.UseToken
+  [RemoteEvent] ReplicatedStorage.Events.Rewards.ClaimDaily
+  [RemoteEvent] ReplicatedStorage.Events.Rewards.DisplayDaily
+  [RemoteEvent] ReplicatedStorage.Events.Stash.ClaimPaycheck
+  [RemoteEvent] ReplicatedStorage.Events.Stash.RecycleItem
+  [RemoteEvent] ReplicatedStorage.Events.Stash.ToggleTerminal
+  [RemoteEvent] ReplicatedStorage.Events.Stash.TransferCurrency
+  [RemoteEvent] ReplicatedStorage.Events.Stash.TransferItem
+  [RemoteEvent] ReplicatedStorage.Events.Stations.StartTask
+  [RemoteEvent] ReplicatedStorage.Events.Stations.StopInteracting
+  [RemoteEvent] ReplicatedStorage.Events.Stations.ToggleAttachments
+  [RemoteEvent] ReplicatedStorage.Events.Stations.ToggleShop
+  [RemoteEvent] ReplicatedStorage.Events.Stations.ToggleTasks
+  [RemoteEvent] ReplicatedStorage.Events.Tasks.Update
+  [RemoteEvent] ReplicatedStorage.Events.Teleport.BackToMenu
+  [RemoteEvent] ReplicatedStorage.Events.Teleport.JoinEvent
+  [RemoteEvent] ReplicatedStorage.Events.Teleport.PickGameMode
+  [RemoteEvent] ReplicatedStorage.Events.Teleport.ReturnToMenu
+  [RemoteEvent] ReplicatedStorage.Events.Teleport.Teleporting
+  [RemoteEvent] ReplicatedStorage.Events.Teleport.UpdateGameModes
+  [RemoteEvent] ReplicatedStorage.Events.Throwables.Arm
+  [RemoteEvent] ReplicatedStorage.Events.Throwables.Throw
+  [RemoteEvent] ReplicatedStorage.Events.Tutorials.ClientAssignment
+  [RemoteEvent] ReplicatedStorage.Events.Tutorials.Context
+  [RemoteEvent] ReplicatedStorage.Events.Tutorials.Skip
+  [RemoteEvent] ReplicatedStorage.Events.World.Animation
+  [RemoteEvent] ReplicatedStorage.GunStorage.Events.Action
+  [RemoteEvent] ReplicatedStorage.GunStorage.Events.GotHit
+  [RemoteEvent] ReplicatedStorage.GunStorage.Events.Hit
+  [RemoteEvent] ReplicatedStorage.GunStorage.Events.Prepare
+  [RemoteEvent] ReplicatedStorage.GunStorage.Events.Projectile
+  [RemoteEvent] ReplicatedStorage.GunStorage.Events.Shoot
+  [RemoteEvent] ReplicatedStorage.GunStorage.Events.Unequip
+  [RemoteEvent] ReplicatedStorage.MeleeStorage.Events.Equipped
+  [RemoteEvent] ReplicatedStorage.MeleeStorage.Events.Hit
+  [RemoteEvent] ReplicatedStorage.ViewTable
+  [RemoteFunction] ReplicatedStorage.Events.NB.BurnPerkCard
+  [RemoteFunction] ReplicatedStorage.Events.NB.BurnPerkHand
+  [RemoteFunction] ReplicatedStorage.Events.NB.RollPerkCards
+  [RemoteFunction] ReplicatedStorage.Events.Objectives.GetSnapshot
+  [RemoteFunction] ReplicatedStorage.Events.Player.CameraShake
+  [RemoteFunction] ReplicatedStorage.Events.Player.Prompt
+  [RemoteFunction] ReplicatedStorage.Events.Player.SaveDS
+  [RemoteFunction] ReplicatedStorage.Events.Purchase.CanPurchase
+  [RemoteFunction] ReplicatedStorage.Events.Purchase.GetAvailable
+  [RemoteFunction] ReplicatedStorage.Events.Settings.Get
+  [RemoteFunction] ReplicatedStorage.Events.Settings.Reset
+  [RemoteFunction] ReplicatedStorage.Events.Settings.Update
+  [RemoteFunction] ReplicatedStorage.Events.Stations.Attachment
+  [RemoteFunction] ReplicatedStorage.Events.Stations.Buy
+  [RemoteFunction] ReplicatedStorage.Events.Stations.GetModel
+  [RemoteFunction] ReplicatedStorage.Events.Stations.Refill
+  [RemoteFunction] ReplicatedStorage.Events.Stations.Sell
+  [RemoteFunction] ReplicatedStorage.Events.Teleport.GetGameModes
+  [RemoteFunction] ReplicatedStorage.Events.Teleport.GetGiftTargets
+  [RemoteFunction] ReplicatedStorage.Events.Teleport.GetServerList
+  [RemoteFunction] ReplicatedStorage.Events.Tutorials.GetClientAssignment
+  [RemoteFunction] ReplicatedStorage.Events.Tutorials.GetContext
+  [RemoteFunction] ReplicatedStorage.GetPerms
+  [RemoteFunction] ReplicatedStorage.GunStorage.Events.Equip
+  [RemoteFunction] ReplicatedStorage.GunStorage.Events.Reload
+  [RemoteFunction] ReplicatedStorage.MeleeStorage.Events.Block
+  [RemoteFunction] ReplicatedStorage.MeleeStorage.Events.Equip
+  [RemoteFunction] ReplicatedStorage.MeleeStorage.Events.Swing
+  [RemoteFunction] ReplicatedStorage.UpdateItemDatabase
+
+## 10. MODULE & CLIENT SCRIPT PATHS (NAMES ONLY)
+Total ModuleScripts/LocalScripts found: 671
+  [LocalScript] Players.TheGamingHI1.PlayerGui.ClimbDebug.ParkourCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.ClimbDebug.Zipline
+  [LocalScript] Players.TheGamingHI1.PlayerGui.DeathGui.DeathLogic
+  [LocalScript] Players.TheGamingHI1.PlayerGui.ExtraUI.ContextProducts.ContextProductsCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.ExtraUI.DamageIndicators
+  [LocalScript] Players.TheGamingHI1.PlayerGui.ExtraUI.Rewards.MainFrame.LocalScript
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Flashbang.FlashbangCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.GunGui.Actions.ActionsCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.GunGui.GunGuiLogic
+  [LocalScript] Players.TheGamingHI1.PlayerGui.HeartbeatSensor.HeartbeatSensorCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.HeatVision.HeatVisionCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Hint.HintScript
+  [LocalScript] Players.TheGamingHI1.PlayerGui.InventoryGui.InventoryCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.LoadingGui.LoadingCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.BossHealthBars.BarCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.CustomMeters.Reputation.ReputationCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.LootFrame.LootCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.MainGuiCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.Minimap.MinimapCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.PlayerStatus.Background.Health.TopBar.ItemStatusCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.Stash.StashCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.StatModifiers.StatModifiersCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.Station.AttachmentsCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.Station.ShopCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainGui.Tasks.TasksCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainPersistentGui.SpeechBox.SpeechCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainStaticGui.Alerts.AlertsCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainStaticGui.ExtraUI.NewAct.Animations
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainStaticGui.ExtraUI.TitlePopUp.Animations
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainStaticGui.RightTab.Challenges.TabCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainStaticGui.RightTab.Modifiers.TabCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainStaticGui.RightTab.Perks.TabCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MainStaticGui.StaticCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Minigames.MinigameHandler
+  [LocalScript] Players.TheGamingHI1.PlayerGui.MobileGui.MobileCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.OverlayGui.CharacterTeleport.CharacterTeleportCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.OverlayGui.Journal.JournalCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.OverlayGui.Journal.MainFrame.Tabs.Badges.BadgeCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.OverlayGui.OverlayCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.OverlayGui.Prompts.PromptCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.OverlayGui.Settings.SettingsCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Store.CosmeticRoll
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Store.Emotes.EmotesCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Store.Locker.MainShopCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Store.Locker.Tabs.Items.LockerCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Store.Locker.Tabs.Products.DonationFrame.DonationCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Store.Locker.Tabs.Products.ProductsCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Store.Locker.Tabs.Store.RotatingShopCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.TargetingGui.TargetingCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.TeleportGui.TeleportCore
+  [LocalScript] Players.TheGamingHI1.PlayerGui.Utility.UtilityCore
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.BoltHandler
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.ButtonSheet
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.CharacterHandler
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.Client.ui.HealthBars
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.Client.ui.TutorialPrompts
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.Crumble
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.CustomTransforms
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.DamageNumbers
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.EmissiveBreathing
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.EnemyDetail
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.InsanityEffects
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.Invisibility
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.KeycardReaderDisplayHandler
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.MashMinigame
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.NpcStare
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.OutageNames
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.PixelDifficultyIcons
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.PlayerScriptsLoader
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.ProximityPrompts
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.RbxCharacterSounds
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.RegionCulling
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.WeatherHandler
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.WindShake
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.WorldAnimations
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.ZoneFX
+  [LocalScript] Players.TheGamingHI1.PlayerScripts.ZoneVisualHandler
+  [LocalScript] StarterPlayer.StarterCharacterScripts.AimAssist
+  [LocalScript] StarterPlayer.StarterCharacterScripts.Animate
+  [LocalScript] StarterPlayer.StarterCharacterScripts.Bash
+  [LocalScript] StarterPlayer.StarterCharacterScripts.CharmHandler
+  [LocalScript] StarterPlayer.StarterCharacterScripts.Consumables
+  [LocalScript] StarterPlayer.StarterCharacterScripts.MovementHandler
+  [LocalScript] StarterPlayer.StarterCharacterScripts.RagdollClient
+  [LocalScript] StarterPlayer.StarterCharacterScripts.ScreenShake
+  [LocalScript] StarterPlayer.StarterCharacterScripts.Throwables
+  [LocalScript] StarterPlayer.StarterCharacterScripts.VmHandler
+  [LocalScript] StarterPlayer.StarterPlayerScripts.BoltHandler
+  [LocalScript] StarterPlayer.StarterPlayerScripts.ButtonSheet
+  [LocalScript] StarterPlayer.StarterPlayerScripts.CharacterHandler
+  [LocalScript] StarterPlayer.StarterPlayerScripts.Client.ui.HealthBars
+  [LocalScript] StarterPlayer.StarterPlayerScripts.Client.ui.TutorialPrompts
+  [LocalScript] StarterPlayer.StarterPlayerScripts.Crumble
+  [LocalScript] StarterPlayer.StarterPlayerScripts.CustomTransforms
+  [LocalScript] StarterPlayer.StarterPlayerScripts.DamageNumbers
+  [LocalScript] StarterPlayer.StarterPlayerScripts.EmissiveBreathing
+  [LocalScript] StarterPlayer.StarterPlayerScripts.EnemyDetail
+  [LocalScript] StarterPlayer.StarterPlayerScripts.InsanityEffects
+  [LocalScript] StarterPlayer.StarterPlayerScripts.Invisibility
+  [LocalScript] StarterPlayer.StarterPlayerScripts.KeycardReaderDisplayHandler
+  [LocalScript] StarterPlayer.StarterPlayerScripts.MashMinigame
+  [LocalScript] StarterPlayer.StarterPlayerScripts.NpcStare
+  [LocalScript] StarterPlayer.StarterPlayerScripts.OutageNames
+  [LocalScript] StarterPlayer.StarterPlayerScripts.PixelDifficultyIcons
+  [LocalScript] StarterPlayer.StarterPlayerScripts.PlayerScriptsLoader
+  [LocalScript] StarterPlayer.StarterPlayerScripts.ProximityPrompts
+  [LocalScript] StarterPlayer.StarterPlayerScripts.RbxCharacterSounds
+  [LocalScript] StarterPlayer.StarterPlayerScripts.RegionCulling
+  [LocalScript] StarterPlayer.StarterPlayerScripts.WeatherHandler
+  [LocalScript] StarterPlayer.StarterPlayerScripts.WindShake
+  [LocalScript] StarterPlayer.StarterPlayerScripts.WorldAnimations
+  [LocalScript] StarterPlayer.StarterPlayerScripts.ZoneFX
+  [LocalScript] StarterPlayer.StarterPlayerScripts.ZoneVisualHandler
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.GunCache.625b7d7a-a5eb-472c-aa38-08b1181ec034.JUDGE.Settings
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.GunGui.Actions.ActionsCore.Prompts
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.GunGui.GunGuiLogic.ToolTip
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.Hint.HintScript.Hints
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.MainGui.Minimap.MinimapCore.Mods.PathHandler
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.MeleeCache.4680079f-b4d3-4ea9-b159-999199ffca6f.Brimstone Gauntlets.Settings
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.MeleeCache.4680079f-b4d3-4ea9-b159-999199ffca6f.Fist.Settings
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.Minigames.MinigameHandler.Minigames
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.Minigames.MinigameHandler.Minigames.Spring
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.MobileGui.MobileCore.Mods.DynamicButtons
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.OverlayGui.Prompts.BurnEffects
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.OverlayGui.Settings.SettingsCore.Mods.KeyMapping
+  [ModuleScript] Players.TheGamingHI1.PlayerGui.OverlayGui.Settings.SettingsCore.Mods.PromptVisuals
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.BoltHandler.LightningBolt
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.BoltHandler.LightningBolt.PartCache
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.BoltHandler.LightningBolt.Table
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.ButtonSheet.Keybinds
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.CharacterHandler.Realism
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.BaseCamera
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.BaseOcclusion
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.CameraInput
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.CameraToggleStateController
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.CameraUI
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.CameraUtils
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.ClassicCamera
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.Invisicam
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.LegacyCamera
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.MouseLockController
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.OrbitalCamera
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.Poppercam
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.TransparencyController
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.VehicleCamera
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.VehicleCamera.VehicleCameraConfig
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.VehicleCamera.VehicleCameraCore
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.ZoomController
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.CameraModule.ZoomController.Popper
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.BaseCharacterController
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.ClickToMoveController
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.ClickToMoveDisplay
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.DynamicThumbstick
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.Gamepad
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.Keyboard
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.PathDisplay
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.TouchJump
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.TouchThumbstick
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.VRNavigation
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.PlayerModule.ControlModule.VehicleController
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.RbxCharacterSounds.AtomicBinding
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.RbxCharacterSounds.Footsteps
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WindShake.WindShake
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WindShake.WindShake.Settings
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WindShake.WindShake.VectorMap
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WorldAnimations.ActBlockades
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WorldAnimations.Animations
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WorldAnimations.LanternHollows
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WorldAnimations.Pyreblast
+  [ModuleScript] Players.TheGamingHI1.PlayerScripts.WorldAnimations.Shardwarden
+  [ModuleScript] ReplicatedStorage.AnimationPacks.Default
+  [ModuleScript] ReplicatedStorage.AnimationPacks.Nightbound
+  [ModuleScript] ReplicatedStorage.GunStorage.Mods.BulletHandler
+  [ModuleScript] ReplicatedStorage.GunStorage.Mods.BulletHit
+  [ModuleScript] ReplicatedStorage.GunStorage.Mods.Overrides
+  [ModuleScript] ReplicatedStorage.GunStorage.Mods.Shared
+  [ModuleScript] ReplicatedStorage.GunStorage.Mods.Spring
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox.GoodSignal
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox.HitboxCaster
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox.Solvers.Attachment
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox.Solvers.Bone
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox.Solvers.LinkAttachments
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox.Solvers.Vector3
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Hitbox.VisualizerCache
+  [ModuleScript] ReplicatedStorage.MeleeStorage.Mods.Overrides
+  [ModuleScript] ReplicatedStorage.Mods.AttachmentDatabase
+  [ModuleScript] ReplicatedStorage.Mods.AttachmentDatabase.Shared
+  [ModuleScript] ReplicatedStorage.Mods.AttachmentDatabase.Tags
+  [ModuleScript] ReplicatedStorage.Mods.BloodEffects
+  [ModuleScript] ReplicatedStorage.Mods.CosmeticDatabase
+  [ModuleScript] ReplicatedStorage.Mods.CosmeticDatabase.Charms
+  [ModuleScript] ReplicatedStorage.Mods.CosmeticDatabase.Emotes
+  [ModuleScript] ReplicatedStorage.Mods.CosmeticDatabase.Finishers
+  [ModuleScript] ReplicatedStorage.Mods.CosmeticDatabase.LootBoxes
+  [ModuleScript] ReplicatedStorage.Mods.CosmeticDatabase.Poses
+  [ModuleScript] ReplicatedStorage.Mods.CosmeticDatabase.Rarity
+... truncated (471 more Scripts)
+
+## 11. PLAYER GUI TOP-LEVEL
+  ScreenGui: Backpack | Enabled=true
+  ScreenGui: ButtonSheet | Enabled=true
+  ScreenGui: ClimbDebug | Enabled=true
+  ScreenGui: ContextualTutorialSafeArea | Enabled=true
+  ScreenGui: ContextualTutorialScreen | Enabled=true
+  ScreenGui: ControlsScreen | Enabled=false
+  ScreenGui: Cutscene | Enabled=false
+  ScreenGui: DeathGui | Enabled=false
+  ScreenGui: EquippedGear | Enabled=true
+  ScreenGui: ExtraUI | Enabled=true
+  ScreenGui: Flashbang | Enabled=true
+  ScreenGui: FragmentAmmoBlink | Enabled=true
+  ScreenGui: FragmentCollection | Enabled=true
+  ScreenGui: FragmentObjective | Enabled=true
+  ScreenGui: GunGui | Enabled=true
+  ScreenGui: HealthBars | Enabled=true
+  ScreenGui: Hint | Enabled=true
+  ScreenGui: InventoryGui | Enabled=true
+  ScreenGui: LoadingGui | Enabled=true
+  ScreenGui: MainGui | Enabled=true
+  ScreenGui: MainPersistentGui | Enabled=true
+  ScreenGui: MainStaticGui | Enabled=true
+  ScreenGui: MashMinigame | Enabled=true
+  ScreenGui: Minigames | Enabled=true
+  ScreenGui: MobileGui | Enabled=false
+  ScreenGui: NightboundOverlay | Enabled=true
+  ScreenGui: OverlayGui | Enabled=true
+  ScreenGui: PerkStatBars | Enabled=true
+  ScreenGui: PlayerNightboundHUD | Enabled=true
+  ScreenGui: Stash | Enabled=true
+  ScreenGui: StatusEffects | Enabled=true
+  ScreenGui: Store | Enabled=true
+  ScreenGui: TargetingGui | Enabled=true
+  ScreenGui: TeleportGui | Enabled=false
+  ScreenGui: Utility | Enabled=true
+
+========================================================================
+END OF DUMP
+========================================================================

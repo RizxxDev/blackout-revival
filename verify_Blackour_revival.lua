@@ -113,6 +113,11 @@ function Vector2.new(x, y)
 	return { X = x or 0, Y = y or 0 }
 end
 
+NumberRange = {}
+function NumberRange.new(mn, mx)
+	return { Min = mn or 0, Max = mx or mn or 0 }
+end
+
 UDim = {}
 function UDim.new(s, o)
 	return { Scale = s or 0, Offset = o or 0 }
@@ -596,6 +601,7 @@ local function resetWorldAndRun(setupFn)
 	local camera = {
 		CFrame = CFrame.lookAt(Vector3.new(0, 5, 0), Vector3.new(0, 5, -10)),
 		ViewportSize = initVp,
+		FieldOfView = 90,
 		WorldToViewportPoint = function(self, worldPos)
 			local rel = worldPos - self.CFrame.Position
 			local forward = rel:Dot(self.CFrame.LookVector)
@@ -627,9 +633,14 @@ local function resetWorldAndRun(setupFn)
 	local lootFolder = makeInstance("Folder", "Loot", mapFolder)
 
 	local localPlayer = makeInstance("Player", "TheGamingHI1", nil)
+	localPlayer.UserId = 1
 	localPlayer.Character = char
 	localPlayer.CharacterAdded = newSignal()
 	localPlayer.Idled = newSignal()
+	local friendUserIds = {}
+	localPlayer.IsFriendsWith = function(_, uid)
+		return friendUserIds[uid] == true
+	end
 
 	local backpack = makeInstance("Backpack", "Backpack", localPlayer)
 	local storageFolder = makeInstance("Folder", "Storage", localPlayer)
@@ -676,18 +687,70 @@ local function resetWorldAndRun(setupFn)
 		Lockpick = origLock,
 	}
 
+	local extraPlayers = {}
 	local playersSvc = {
 		LocalPlayer = localPlayer,
+		PlayerAdded = newSignal(),
+		PlayerRemoving = newSignal(),
+		GetPlayers = function()
+			local list = { localPlayer }
+			for _, p in ipairs(extraPlayers) do
+				table.insert(list, p)
+			end
+			return list
+		end,
 		GetAttribute = function(_, attr)
 			if attr == "PLAYER_STORAGE" then return "Storage" end
 			return nil
 		end,
 		GetPlayerFromCharacter = function(_, m)
 			if m == char then return localPlayer end
+			for _, p in ipairs(extraPlayers) do
+				if p.Character == m then
+					return p
+				end
+			end
 			if m and m.Parent == charsFolder then return { Name = m.Name } end
 			return nil
 		end,
 	}
+
+	local function addMockPlayer(name, userId, pos, opts)
+		local p = makeInstance("Player", name, nil)
+		p.UserId = userId or 100
+		p.Team = opts and opts.team or nil
+		if opts and opts.partyId ~= nil then
+			p:SetAttribute("PartyId", opts.partyId)
+		end
+		local mdl = makeInstance("Model", name, charsFolder)
+		local pHrp = makeInstance("Part", "HumanoidRootPart", mdl)
+		pHrp.Position = pos or Vector3.new(0, 5, -20)
+		local pHead = makeInstance("Part", "Head", mdl)
+		pHead.Position = (pos or Vector3.new(0, 5, -20)) + Vector3.new(0, 1.5, 0)
+		local pTorso = makeInstance("Part", "Torso", mdl)
+		pTorso.Position = pos or Vector3.new(0, 5, -20)
+		local pUpper = makeInstance("Part", "UpperTorso", mdl)
+		pUpper.Position = (pos or Vector3.new(0, 5, -20)) + Vector3.new(0, 0.5, 0)
+		local pHum = makeInstance("Humanoid", "Humanoid", mdl)
+		pHum.MaxHealth = (opts and opts.maxHp) or 100
+		pHum.Health = (opts and opts.hp) or pHum.MaxHealth
+		p.Character = mdl
+		table.insert(extraPlayers, p)
+		playersSvc.PlayerAdded:Fire(p)
+		return p, mdl, pHead, pHrp
+	end
+
+	local function removeMockPlayer(p)
+		for i = #extraPlayers, 1, -1 do
+			if extraPlayers[i] == p then
+				table.remove(extraPlayers, i)
+			end
+		end
+		if p and p.Character then
+			p.Character:Destroy()
+		end
+		playersSvc.PlayerRemoving:Fire(p)
+	end
 
 	local collectionSvc = {
 		GetTagged = function(_, tag)
@@ -713,10 +776,14 @@ local function resetWorldAndRun(setupFn)
 		Stepped = newSignal(),
 		Heartbeat = newSignal(),
 	}
+	local mockMouseLocation = Vector2.new(960, 540)
 	local userInputSvc = {
 		InputBegan = newSignal(),
 		InputChanged = newSignal(),
 		InputEnded = newSignal(),
+		GetMouseLocation = function()
+			return mockMouseLocation
+		end,
 	}
 	local tweenSvc = {
 		Create = function(_, inst, _, props)
@@ -780,6 +847,30 @@ local function resetWorldAndRun(setupFn)
 		table.insert(lootObjectCalls, { table = tbl, target = target, fullStack = fullStack })
 	end
 	local rsMods = makeInstance("Folder", "Mods", replicatedStorage)
+	local gunStorage = makeInstance("Folder", "GunStorage", replicatedStorage)
+	local gunMods = makeInstance("Folder", "Mods", gunStorage)
+	local gunEvents = makeInstance("Folder", "Events", gunStorage)
+	local gunHitCalls = {}
+	local gunHitRemote = makeInstance("RemoteEvent", "Hit", gunEvents)
+	gunHitRemote.FireServer = function(_, part, bulletId)
+		table.insert(gunHitCalls, { part = part, bulletId = bulletId })
+	end
+	local bulletFireCalls = {}
+	local bulletHandlerMod = makeInstance("ModuleScript", "BulletHandler", gunMods)
+	local function origBulletFire(selfArg, origin, direction, shootId, bulletId, config)
+		table.insert(bulletFireCalls, {
+			selfArg = selfArg,
+			origin = origin,
+			direction = direction,
+			shootId = shootId,
+			bulletId = bulletId,
+			config = config,
+		})
+		return true
+	end
+	bulletHandlerMod._mockModule = {
+		Fire = origBulletFire,
+	}
 	local itemDbMod = makeInstance("ModuleScript", "ItemDatabase", rsMods)
 	itemDbMod._mockModule = {
 		Bandage = { Stackable = true },
@@ -904,7 +995,17 @@ local function resetWorldAndRun(setupFn)
 		firedGuiButtons = firedGuiButtons,
 		runSvc = runSvc,
 		userInputSvc = userInputSvc,
+		playersSvc = playersSvc,
 		replicatedStorage = replicatedStorage,
+		gunHitRemote = gunHitRemote,
+		gunHitCalls = gunHitCalls,
+		bulletHandlerMod = bulletHandlerMod,
+		origBulletFire = origBulletFire,
+		bulletFireCalls = bulletFireCalls,
+		addMockPlayer = addMockPlayer,
+		removeMockPlayer = removeMockPlayer,
+		setFriend = function(uid, val) friendUserIds[uid] = val end,
+		setMouseLocation = function(v) mockMouseLocation = v end,
 		minigameResults = minigameResults,
 		minigamesModule = minigamesModule,
 		lootObjectRemote = lootObjectRemote,
@@ -1000,9 +1101,10 @@ do
 	assertEq(ui.pages[3], "Player", "Page 3 name")
 	assertEq(ui.pages[4], "Settings", "Page 4 name")
 
-	assertEq(#ui.tabs["Combat"], 2, "Combat has 2 sub-tabs")
+	assertEq(#ui.tabs["Combat"], 3, "Combat has 3 sub-tabs")
 	assertEq(ui.tabs["Combat"][1], "Overview", "Combat sub-tab 1")
 	assertEq(ui.tabs["Combat"][2], "Aim & Weapon", "Combat sub-tab 2")
+	assertEq(ui.tabs["Combat"][3], "FOV & Whitelist", "Combat sub-tab 3")
 	assertEq(#ui.tabs["Loot"], 1, "Loot has only 1 sub-tab")
 	assertEq(ui.tabs["Loot"][1], "Looting", "Loot sub-tab 1 is Looting")
 	assertEq(#ui.tabs["Player"], 2, "Player has 2 sub-tabs")
@@ -1071,6 +1173,18 @@ do
 	assertEq(#lootingCol1:GetChildren(), 2, "Looting Column1 holds UIListLayout + 1 Card_Looting only")
 	assertEq(#lootingCol2:GetChildren(), 1, "Looting Column2 has no extra cards")
 	assertTrue(ui.controls.ZombieFolderInput ~= nil, "ZombieFolderInput moved to Combat -> Aim & Weapon")
+
+	-- Verify Combat -> Aim & Weapon & FOV & Whitelist cards + no watermark
+	local fovScroll = ui.contentContainer:FindFirstChild("TabScroll_Combat_FOV & Whitelist")
+	assertTrue(aimScroll ~= nil and fovScroll ~= nil, "Aim & Weapon and FOV & Whitelist scrolls exist")
+	assertTrue(aimScroll:FindFirstChild("Column1"):FindFirstChild("Card_Combat Features") ~= nil, "Card_Combat Features exists")
+	assertTrue(aimScroll:FindFirstChild("Column2"):FindFirstChild("Card_Quick Settings") ~= nil, "Card_Quick Settings exists")
+	assertTrue(fovScroll:FindFirstChild("Column1"):FindFirstChild("Card_FOV") ~= nil, "Card_FOV exists")
+	assertTrue(fovScroll:FindFirstChild("Column2"):FindFirstChild("Card_Whitelister") ~= nil, "Card_Whitelister exists")
+	assertEq(ui.controls["Maxhub Watermark"], nil, "No watermark toggle exists")
+	assertTrue(ui.controls.IncludeAIToggle ~= nil and ui.controls.AlwaysHitToggle ~= nil, "Silent Aim toggles exist")
+	assertTrue(ui.controls.MaxTargetDistanceSlider ~= nil and ui.controls.HitChanceSlider ~= nil, "MaxDist and HitChance sliders exist")
+	assertTrue(ui.controls.WhitelistPlayersDropdown ~= nil, "WhitelistPlayersDropdown exists")
 	for _, removedFlag in ipairs({
 		"AutoLootToggle", "AutoOpenContainersToggle", "AutoGrabLootFrameToggle",
 		"AutoStartLockpickToggle", "AutoWinMinigameToggle", "MinigameWinDelaySlider",
@@ -1177,10 +1291,14 @@ do
 	assertEq(ui.controls.KillAuraDelaySlider:Get(), 150, "KillAuraDelaySlider snapped 172 to 150 (step 50)")
 	ui.controls.KillAuraDelaySlider:Set(176)
 	assertEq(ui.controls.KillAuraDelaySlider:Get(), 200, "KillAuraDelaySlider snapped 176 to 200 (step 50)")
-	ui.controls.AimSmoothnessSlider:Set(37)
-	assertEq(ui.controls.AimSmoothnessSlider:Get(), 35, "AimSmoothnessSlider snapped 37 to 35 (step 5)")
-	ui.controls.AimSmoothnessSlider:Set(98)
-	assertEq(ui.controls.AimSmoothnessSlider:Get(), 100, "AimSmoothnessSlider snapped 98 to 100 (step 5)")
+	ui.controls.AimSmoothnessSlider:Set(7)
+	assertEq(ui.controls.AimSmoothnessSlider:Get(), 7, "AimSmoothnessSlider set to 7 (1-20 step 1)")
+	ui.controls.AimSmoothnessSlider:Set(25)
+	assertEq(ui.controls.AimSmoothnessSlider:Get(), 20, "AimSmoothnessSlider clamped to 20")
+	ui.controls.AimFovSlider:Set(172)
+	assertEq(ui.controls.AimFovSlider:Get(), 170, "AimFovSlider snapped 172 to 170 (step 5)")
+	ui.controls.HitChanceSlider:Set(47)
+	assertEq(ui.controls.HitChanceSlider:Get(), 45, "HitChanceSlider snapped 47 to 45 (step 5)")
 	ui.controls.KillAuraRangeSlider:Set(64.7)
 	assertEq(ui.controls.KillAuraRangeSlider:Get(), 65, "KillAuraRangeSlider rounded to integer 65 (step 1)")
 
@@ -1413,16 +1531,20 @@ do
 	assertEq(env.getMouseClicks(), 1, "Auto mode falls back to mouse1click when no melee equipped")
 end
 
--- Suite 5: Auto Aim (Hold RMB vs Always Active, WallCheck, BlockAimAssist, Priority, Part)
+-- Suite 5: Aim Modes (Silent Aim, Aimbot Hold RMB, Aimbot Always), WallCheck, Include AI, BlockAimAssist, Priority, Part
 do
 	local env = resetWorldAndRun()
-	local _, _, zHead = spawnZombie(env, "TargetWraith", Vector3.new(6, 4, -20), 100)
+	local _, _, zHead = spawnZombie(env, "TargetWraith", Vector3.new(4, 5, -20), 100)
 
-	-- Hold RMB mode: should NOT aim until RMB held
-	env.uiState.controls.AutoAimModeDropdown:Set({ "Hold RMB" })
+	-- Silent Aim mode: never moves camera
 	env.uiState.controls.AutoAimToggle:Set(true)
-	env.uiState.controls.AimSmoothnessSlider:Set(100)
 	local initialLookX = env.camera.CFrame.LookVector.X
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertNear(env.camera.CFrame.LookVector.X, initialLookX, 0.001, "Silent Aim never moves camera")
+
+	-- Aimbot (Hold RMB) mode: should NOT aim until RMB held
+	env.uiState.controls.AutoAimModeDropdown:Set({ "Aimbot (Hold RMB)" })
+	env.uiState.controls.AimSmoothnessSlider:Set(1)
 	env.runSvc.RenderStepped:Fire(0.016)
 	assertNear(env.camera.CFrame.LookVector.X, initialLookX, 0.001, "No aim before RMB pressed")
 
@@ -1432,8 +1554,9 @@ do
 	assertNear(env.camera.CFrame.LookVector.X, expectedDir.X, 0.02, "Aimed at TargetWraith Head while RMB held")
 	env.userInputSvc.InputEnded:Fire({ UserInputType = Enum.UserInputType.MouseButton2 })
 
-	-- WallCheck blocking
-	env.uiState.controls.AutoAimModeDropdown:Set({ "Always Active" })
+	-- WallCheck blocking (default is OFF, enable explicitly to test occlusion)
+	env.uiState.controls.AutoAimModeDropdown:Set({ "Aimbot (Always)" })
+	env.uiState.controls.WallCheckToggle:Set(true)
 	env.camera.CFrame = CFrame.lookAt(Vector3.new(0, 5, 0), Vector3.new(0, 5, -10))
 	env.setRaycastBlocker(function()
 		return { Instance = env.makeInstance("Part", "Wall", Workspace) }
@@ -1441,6 +1564,7 @@ do
 	env.runSvc.RenderStepped:Fire(0.016)
 	assertNear(env.camera.CFrame.LookVector.X, 0, 0.001, "WallCheck blocked occluded zombie")
 	env.setRaycastBlocker(nil)
+	env.uiState.controls.WallCheckToggle:Set(false)
 
 	-- BlockAimAssist tag
 	local targetMdl = env.customNpcs:FindFirstChild("TargetWraith")
@@ -1448,17 +1572,239 @@ do
 	env.runSvc.RenderStepped:Fire(0.016)
 	assertNear(env.camera.CFrame.LookVector.X, 0, 0.001, "Respect BlockAimAssist skipped tagged zombie")
 
-	-- TargetPriority Lowest HP & Torso part (both inside 220px FOV)
-	local lowHpZ, _, _, lowZhrp = spawnZombie(env, "LowHpWraith", Vector3.new(-6, 3, -25), 100)
+	-- TargetPriority Lowest HP & Torso part (both inside 150px FOV)
+	local lowHpZ, _, _, lowZhrp = spawnZombie(env, "LowHpWraith", Vector3.new(-3, 5, -25), 100)
 	lowHpZ:FindFirstChildOfClass("Humanoid").Health = 15
-	local highHpZ = spawnZombie(env, "HighHpWraith", Vector3.new(6, 3, -18), 100)
+	local highHpZ = spawnZombie(env, "HighHpWraith", Vector3.new(3, 5, -18), 100)
 	assertTrue(highHpZ ~= nil, "HighHpWraith spawned")
 
 	env.uiState.controls.TargetPriorityDropdown:Set({ "Lowest HP" })
 	env.uiState.controls.AimPartDropdown:Set({ "Torso" })
 	env.runSvc.RenderStepped:Fire(0.016)
 	local lowTorsoDir = (lowZhrp.Position - env.camera.CFrame.Position).Unit
-	assertTrue(env.camera.CFrame.LookVector.X < -0.1 and math.abs(env.camera.CFrame.LookVector.X - lowTorsoDir.X) < 0.05, "Prioritized Lowest HP & aimed Torso")
+	assertTrue(env.camera.CFrame.LookVector.X < -0.05 and math.abs(env.camera.CFrame.LookVector.X - lowTorsoDir.X) < 0.05, "Prioritized Lowest HP & aimed Torso")
+
+	-- Include AI OFF skips NPCs while still targeting enemy Players in Chars
+	env.camera.CFrame = CFrame.lookAt(Vector3.new(0, 5, 0), Vector3.new(0, 5, -10))
+	env.uiState.controls.IncludeAIToggle:Set(false)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertNear(env.camera.CFrame.LookVector.X, 0, 0.001, "Include AI OFF skipped NPCs")
+
+	local _, _, enemyHead = env.addMockPlayer("EnemyHunter", 202, Vector3.new(3, 5, -20))
+	env.uiState.controls.AimPartDropdown:Set({ "Head" })
+	env.runSvc.RenderStepped:Fire(0.016)
+	local enemyDir = (enemyHead.Position - env.camera.CFrame.Position).Unit
+	assertNear(env.camera.CFrame.LookVector.X, enemyDir.X, 0.02, "Include AI OFF still aimed at enemy Player in Chars")
+end
+
+-- Suite 5B: Silent Aim (BulletHandler.Fire), Always Hit, Hit Chance, Max Distance & Random Bone
+do
+	local env = resetWorldAndRun()
+	local _, _, enemyHead, enemyHrp = env.addMockPlayer("RivalPlayer", 301, Vector3.new(4, 5, -25))
+	env.uiState.controls.AutoAimToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
+
+	local origin = Vector3.new(0, 5, 0)
+	local wrongDir = Vector3.new(0, 0, -1)
+	local origFiring = { Gravity = 1.5, Velocity = 300 }
+	local origSettings = { Firing = origFiring }
+	local onHitDirectCount = 0
+	local origConfig = {
+		Player = env.localPlayer,
+		Settings = origSettings,
+		Events = {
+			OnHit = function(part, _, userData)
+				onHitDirectCount = onHitDirectCount + 1
+				env.gunHitRemote:FireServer(part, userData.BulletID)
+			end,
+		},
+	}
+
+	-- Always Hit = OFF: redirects direction & injects Gravity=0 + TargetInformation on cloned config
+	env.bulletHandlerMod._mockModule:Fire(origin, wrongDir, 10, 501, origConfig)
+	assertEq(#env.bulletFireCalls, 1, "BulletHandler.Fire forwarded call")
+	local call1 = env.bulletFireCalls[1]
+	local expectedDir = (enemyHead.Position - origin).Unit
+	assertNear(call1.direction.X, expectedDir.X, 0.01, "Silent Aim redirected direction X on-point")
+	assertNear(call1.direction.Y, expectedDir.Y, 0.01, "Silent Aim redirected direction Y on-point")
+	assertEq(call1.config.Settings.Firing.Gravity, 0, "Silent Aim zeroed Gravity on cloned config")
+	assertEq(call1.config.TargetInformation.Object, enemyHead, "TargetInformation Object set to target Head")
+	assertEq(call1.config.TargetInformation.Lerp.Min, 1, "TargetInformation Lerp Min=1")
+	assertEq(call1.config.TargetInformation.Lerp.Max, 1, "TargetInformation Lerp Max=1")
+	assertNear(origFiring.Gravity, 1.5, 0.001, "Original Firing.Gravity unmutated")
+	assertEq(origConfig.TargetInformation, nil, "Original caller config unmutated")
+	assertEq(#env.gunHitCalls, 0, "Always Hit OFF defers hit to FastCast Events.OnHit")
+	assertTrue(type(call1.config.Events.OnHit) == "function", "Always Hit OFF preserves Events.OnHit")
+
+	-- Always Hit = ON: triggers Events.OnHit immediately and clears cloned Events to avoid double hit
+	env.uiState.controls.AlwaysHitToggle:Set(true)
+	env.bulletHandlerMod._mockModule:Fire(origin, wrongDir, 11, 502, origConfig)
+	assertEq(onHitDirectCount, 1, "Always Hit invoked OnHit immediately")
+	assertEq(#env.gunHitCalls, 1, "GunStorage.Events.Hit fired once")
+	assertEq(env.gunHitCalls[1].part, enemyHead, "Always Hit reported enemy Head")
+	assertEq(env.gunHitCalls[1].bulletId, 502, "Always Hit reported BulletID 502")
+	assertEq(env.bulletFireCalls[2].config.Events.OnHit, nil, "Always Hit cleared cloned Events to avoid double-hit")
+
+	-- Hit Chance = 0%: skips silent redirection and Always Hit
+	env.uiState.controls.HitChanceSlider:Set(0)
+	env.bulletHandlerMod._mockModule:Fire(origin, wrongDir, 12, 503, origConfig)
+	assertNear(env.bulletFireCalls[3].direction.X, 0, 0.001, "Hit Chance 0% kept original wrongDir")
+	assertEq(#env.gunHitCalls, 1, "Hit Chance 0% skipped Always Hit")
+
+	-- Max Targeting Distance filter
+	env.uiState.controls.HitChanceSlider:Set(100)
+	env.uiState.controls.AlwaysHitToggle:Set(false)
+	env.uiState.controls.MaxTargetDistanceSlider:Set(50)
+	local _, farMdl, farHead = env.addMockPlayer("FarPlayer", 302, Vector3.new(2, 5, -90))
+	enemyHrp.Position = Vector3.new(4, 5, -90)
+	enemyHead.Position = Vector3.new(4, 6.5, -90)
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(origin, wrongDir, 13, 504, origConfig)
+	assertEq(env.bulletFireCalls[4].config.TargetInformation, nil, "Targets beyond MaxDistance 50 ignored")
+	farMdl:Destroy()
+	enemyHrp.Position = Vector3.new(4, 5, -25)
+	enemyHead.Position = Vector3.new(4, 6.5, -25)
+
+	-- Targeted Bones = Random selects valid body part
+	env.uiState.controls.MaxTargetDistanceSlider:Set(200)
+	env.uiState.controls.AimPartDropdown:Set({ "Random" })
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(origin, wrongDir, 14, 505, origConfig)
+	local randObj = env.bulletFireCalls[5].config.TargetInformation and env.bulletFireCalls[5].config.TargetInformation.Object
+	assertTrue(randObj ~= nil and (randObj.Name == "Head" or randObj.Name == "Torso" or randObj.Name == "UpperTorso" or randObj.Name == "HumanoidRootPart"), "Random bone selected valid limb")
+	assertTrue(farHead ~= nil, "FarPlayer created cleanly")
+end
+
+-- Suite 5C: FOV Overlay (Position, Size, Auto Adjust, Filled/Outline, Effects Highlight, Colors)
+do
+	local env = resetWorldAndRun()
+	local ui = env.uiState
+	assertTrue(ui.fovGui ~= nil and ui.fovCircle ~= nil and ui.fovStroke ~= nil, "FOV UI created")
+	assertEq(ui.fovCircle.Visible, true, "FOV Circle starts visible")
+	assertEq(ui.fovCircle.Size.X.Offset, 300, "Initial FOV diameter 300 (radius 150)")
+	assertEq(ui.fovStroke.Enabled, true, "FOV Outline starts enabled")
+	assertEq(ui.fovStroke.Thickness, 2, "FOV Thickness starts 2px")
+	assertNear(ui.fovCircle.BackgroundTransparency, 0.8, 0.01, "FOV 20% opacity -> BackgroundTransparency 0.8")
+	assertEq(ui.fovStroke.Color.B, 220, "Default FOV Color Ocean Blue B=220")
+
+	-- Mouse follow when FOV Lock Center = false vs centered when true
+	env.setMouseLocation(Vector2.new(420, 310))
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(ui.fovCircle.Position.X.Offset, 420, "FOV follows mouse X=420")
+	assertEq(ui.fovCircle.Position.Y.Offset, 310, "FOV follows mouse Y=310")
+
+	ui.controls.FovLockCenterToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(ui.fovCircle.Position.X.Offset, 960, "FOV Lock Center X=960")
+	assertEq(ui.fovCircle.Position.Y.Offset, 540, "FOV Lock Center Y=540")
+
+	-- FOV Auto Adjust scales with 90 / FieldOfView
+	env.camera.FieldOfView = 45
+	ui.controls.FovAutoAdjustToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(ui.fovCircle.Size.X.Offset, 600, "FOV Auto Adjust scaled 45deg FOV to 600px diameter")
+	ui.controls.FovAutoAdjustToggle:Set(false)
+	env.camera.FieldOfView = 90
+
+	-- Visual controls: Color, Transparency, Thickness, Size, Filled, Outline, Enabled
+	ui.controls.FovColorDropdown:Set("Purple")
+	assertEq(ui.fovStroke.Color.R, 145, "FOV Color Purple R=145")
+	ui.controls.FovTransparencySlider:Set(50)
+	assertNear(ui.fovCircle.BackgroundTransparency, 0.5, 0.01, "FOV 50% -> BackgroundTransparency 0.5")
+	ui.controls.FovThicknessSlider:Set(5)
+	assertEq(ui.fovStroke.Thickness, 5, "FOV Thickness updated to 5")
+	ui.controls.AimFovSlider:Set(100)
+	assertEq(ui.fovCircle.Size.X.Offset, 200, "FOV Size 100 -> diameter 200")
+	ui.controls.FovFilledToggle:Set(false)
+	assertEq(ui.fovCircle.BackgroundTransparency, 1, "FOV Filled OFF -> BackgroundTransparency 1")
+	ui.controls.FovOutlineToggle:Set(false)
+	assertEq(ui.fovStroke.Enabled, false, "FOV Outline OFF disables stroke")
+
+	-- FOV Effects highlights ring Danger color when target locked inside FOV
+	ui.controls.FovOutlineToggle:Set(true)
+	spawnZombie(env, "FovTarget", Vector3.new(2, 5, -20), 100)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(ui.fovStroke.Color.R, 235, "FOV Effects turns stroke Danger R=235 on target lock")
+	assertEq(ui.fovStroke.Color.G, 80, "FOV Effects turns stroke Danger G=80 on target lock")
+
+	ui.controls.FovEnabledToggle:Set(false)
+	assertEq(ui.fovCircle.Visible, false, "FOV Enabled OFF hides circle")
+end
+
+-- Suite 5D: Whitelister, PlayerAdded/PlayerRemoving, Friends Cache, Team/Party/RushPVE
+do
+	local env = resetWorldAndRun()
+	local ui = env.uiState
+	ui.controls.AutoAimToggle:Set(true)
+	ui.controls.IncludeAIToggle:Set(false)
+
+	-- Dynamic PlayerAdded updates dropdown options
+	local bob = env.addMockPlayer("EnemyBob", 401, Vector3.new(3, 5, -20))
+	local hasBobOpt = false
+	for _, opt in ipairs(ui.controls.WhitelistPlayersDropdown.Options) do
+		if opt == "EnemyBob" then hasBobOpt = true end
+	end
+	assertTrue(hasBobOpt, "PlayerAdded populated WhitelistPlayersDropdown with EnemyBob")
+
+	-- Before whitelisting: Silent Aim locks EnemyBob
+	env.runSvc.RenderStepped:Fire(0.016)
+	local cfg = { Player = env.localPlayer, Settings = { Firing = { Gravity = 1 } }, Events = {} }
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 1, 601, cfg)
+	assertTrue(env.bulletFireCalls[1].config.TargetInformation ~= nil, "Targets EnemyBob before whitelist")
+
+	-- Select EnemyBob in dropdown -> whitelisted & skipped
+	ui.controls.WhitelistPlayersDropdown:Set("EnemyBob")
+	assertEq(ui.controls["Whitelisted Players"].Content, "Whitelisted: EnemyBob", "Status label shows EnemyBob")
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 2, 602, cfg)
+	assertEq(env.bulletFireCalls[2].config.TargetInformation, nil, "Whitelisted EnemyBob skipped")
+
+	-- Enable Whitelist = false -> EnemyBob targeted again
+	ui.controls.WhitelistEnabledToggle:Set(false)
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 3, 603, cfg)
+	assertTrue(env.bulletFireCalls[3].config.TargetInformation ~= nil, "Disabling whitelist targets EnemyBob again")
+	ui.controls.WhitelistEnabledToggle:Set(true)
+
+	-- Clear Whitelist button
+	ui.controls["Clear Whitelist"].Callback()
+	assertEq(ui.controls["Whitelisted Players"].Content, "Whitelisted: None", "Clear Whitelist resets label to None")
+
+	-- Auto Whitelist Friends
+	env.setFriend(401, true)
+	ui.controls.AutoWhitelistFriendsToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 4, 604, cfg)
+	assertEq(env.bulletFireCalls[4].config.TargetInformation, nil, "Auto Whitelist Friends skipped friend EnemyBob")
+	ui.controls.AutoWhitelistFriendsToggle:Set(false)
+
+	-- Team / PartyId / RushPVE teammate exclusion
+	env.localPlayer.Team = "Alpha"
+	bob.Team = "Alpha"
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 5, 605, cfg)
+	assertEq(env.bulletFireCalls[5].config.TargetInformation, nil, "Same Team player excluded")
+	bob.Team = "Bravo"
+
+	env.localPlayer:SetAttribute("PartyId", "P99")
+	bob:SetAttribute("PartyId", "P99")
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 6, 606, cfg)
+	assertEq(env.bulletFireCalls[6].config.TargetInformation, nil, "Same PartyId player excluded")
+	bob:SetAttribute("PartyId", "P00")
+
+	Workspace:SetAttribute("RushPVE", true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 7, 607, cfg)
+	assertEq(env.bulletFireCalls[7].config.TargetInformation, nil, "RushPVE co-op ally excluded")
+
+	-- PlayerRemoving removes EnemyBob from dropdown options
+	env.removeMockPlayer(bob)
+	local stillHasBob = false
+	for _, opt in ipairs(ui.controls.WhitelistPlayersDropdown.Options) do
+		if opt == "EnemyBob" then stillHasBob = true end
+	end
+	assertEq(stillHasBob, false, "PlayerRemoving cleared EnemyBob from WhitelistPlayersDropdown")
 end
 
 -- Suite 6: Straight Bullet (GunCache + Dynamic Add + Full Restore)
@@ -1466,6 +1812,7 @@ do
 	local env = resetWorldAndRun()
 	local s = env.judgeSettings._mockModule
 
+	env.uiState.controls.AutoAimToggle:Set(true)
 	env.uiState.controls.StraightBulletToggle:Set(true)
 	assertEq(s.Spread, 0, "Spread zeroed")
 	assertEq(s.MaxSpread, 0, "MaxSpread zeroed")
@@ -1850,6 +2197,7 @@ do
 	-- Turn EVERYTHING ON before cleanup
 	local snowCleanupPart = env.makeInstance("Part", "SnowCleanup", env.makeInstance("Folder", "Snow", Workspace))
 	snowCleanupPart.Transparency = 0.3
+	env.uiState.controls.AutoAimToggle:Set(true)
 	env.uiState.controls.StraightBulletToggle:Set(true)
 	env.uiState.controls.InstantInteractionsToggle:Set(true)
 	env.uiState.controls.FlyToggle:Set(true)
@@ -1867,7 +2215,9 @@ do
 	env.uiState.controls["Delete GUI (Full Cleanup)"].Callback()
 
 	assertEq(env.uiState.screenGui.Parent, nil, "UIScreenGui destroyed")
+	assertEq(env.uiState.fovGui.Parent, nil, "FovScreenGui destroyed")
 	assertEq(env.uiState.notifGui.Parent, nil, "NotifScreenGui destroyed")
+	assertEq(env.bulletHandlerMod._mockModule.Fire, env.origBulletFire, "BulletHandler.Fire restored on cleanup")
 	assertEq(env.hum.WalkSpeed, 16, "WalkSpeed reset to 16")
 	assertEq(p.HoldDuration, 0.8, "Prompt HoldDuration restored")
 	assertEq(env.judgeSettings._mockModule.Spread, 3.2, "GunCache Spread restored")
@@ -1900,6 +2250,8 @@ do
 	assertEq(env.playerGui.DescendantAdded.CountConnected(), 0, "PlayerGui.DescendantAdded disconnected")
 	assertEq(env.lootObjectRemote.OnClientEvent.CountConnected(), 0, "LootObject.OnClientEvent disconnected")
 	assertEq(env.storageFolder:GetAttributeChangedSignal("Stamina").CountConnected(), 0, "Storage Stamina signal disconnected")
+	assertEq(env.playersSvc.PlayerAdded.CountConnected(), 0, "Players.PlayerAdded disconnected")
+	assertEq(env.playersSvc.PlayerRemoving.CountConnected(), 0, "Players.PlayerRemoving disconnected")
 
 	env.stepTasks(3)
 	assertEq(#env.spawned, 0, "All background loops exited cleanly")
