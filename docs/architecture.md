@@ -18,8 +18,8 @@ Skrip dibangun sebagai **single-file Lua/Luau script** agar siap dieksekusi oleh
 | **6. Player Targeting, Aim, FOV & Whitelist Helpers** | Helper `AimSuite.*` (whitelist, friend cache, `Team`/`PartyId`/`RushPVE`, `getAimCandidates`, `findBestAimTarget`, `updateFovOverlay`, `enableSilentAimHook`/`restoreSilentAimHook`), `stepAutoAim`, `applyStraightBulletAll`, dan `stepRecoilStabilizer`. |
 | **7. Melee Kill Aura** | `ensureMeleeRemotesBound`, `isMeleeEquipped`, `canRunMeleeKillAura`, `runMeleeRemoteKillAura`, dan `stepKillAura`. |
 | **8. Loot & Instant Lockpick** | `classifyLootPrompt`, `enableInstantLockpick` / `restoreInstantLockpick`, `takeAllFromLootTable`, dan `ensureLootObjectRemoteBound`. |
-| **9. Movement (`Fly`, `Noclip`, `WalkSpeed`, `Infinite Stamina`)** | `stepFly`/`disableFly`, `stepNoclip`/`restoreNoclip`, `applyWalkSpeed`, `getPlayerStorage`, dan `applyInfiniteStamina`. |
-| **10. ESP (`<= 25`) & FPS Booster** | `refreshHighlights` (`Highlight` disortir jarak, max `25`) serta `applyFpsBooster` / `applyClutterHider` beserta fungsi restore-nya. |
+| **9. Movement & Player Suite (`Fly`, `Noclip`, `WalkSpeed`, `Infinite Stamina`, `AimSuite.Player`)** | `stepFly`/`disableFly`, `stepNoclip`/`restoreNoclip`, `applyWalkSpeed`, `getPlayerStorage`, `applyInfiniteStamina`, serta `AimSuite.*` untuk `Helper` (`BetterMovement`, `AutoEquipGear`, `AutoDoors`, `resetCharacter`), `Blatant` (`GunKillAura`), `Removals` (9 toggle), dan `Underground` (`enableUnderground`/`stepUnderground`/`disableUnderground`). |
+| **10. ESP (`<= 25`), Advanced ESP, `Footsteps` & `Direction ESP`** | `refreshHighlights` (kuota global `<= 25` untuk Chams + NPC Chams + World ESP), `AimSuite.stepEspOverlay` (`BlackoutRevivalEspUI`), `AimSuite.stepFootsteps` (`BR_Footstep` `<= 40`), dan `AimSuite.stepDirectionEsp`. |
 | **11. Input Hooks, Scheduler, Scanners & `fullCleanup`** | Binding `UserInputService`, `RenderStepped` (`stepAutoAim`, `stepRecoilStabilizer`, `stepFly`), `Stepped` (`stepNoclip`, `WalkSpeed`, `applyInfiniteStamina`), background task loops (`0.08 s` Kill Aura, `0.4 s` ESP/Notif/lazy hooks), scanner debug, dan `fullCleanup()`. |
 | **12. Embedded `MenuUI_v3` & Config (`initMenuUIv3`)** | Pembangun UI Biru Laut, `BlackoutRevivalFovUI`, sistem notifikasi, auto JSON config `BlackoutRevivalAuto/MainConfig.json`, serta ekspor referensi test `_G.__BR_TEST_UI`. |
 
@@ -42,19 +42,27 @@ Chunk utama `Blackour_revival.lua` sudah mendekati batas 200 variabel lokal Lua 
   - Narrow mode (`winWidth < 560`): sidebar `120 px`, `1` kolom card (card kolom 2 otomatis jatuh ke kolom 1).
 - **Struktur Halaman & Sub-Tab**:
   - `MAIN` → **`Combat`**:
-    - `Overview`: `Live Status`, `Kill Aura`
+    - `Overview`: `Live Status`, `Combat Summary`
     - `Aim & Weapon`: `Combat Features`, `Quick Settings`
     - `FOV & Whitelist`: `FOV`, `Whitelister`
+    - `Gun Mods`: `Gun` (`Instant Bullets`, `No Recoil`, `Recoil Reduction`, `No Reload Slowdown`, `No Aiming Slowdown`)
+    - `Melee`: `Melee Settings`, `Kill Aura` (`Only Target NPCs`, `0–1500 ms` cooldown), `Auto Parry` (`Parry Cooldown`, `Parry Delay`), `Melee Reach` (`Extended Melee Reach`)
   - `MAIN` → **`Loot`**:
     - `Looting`: `Looting` (`Instant Interactions`, `Instant Lockpick`, `Auto Take Loot`)
   - `UTILITY` → **`Player`**:
+    - `Player`: `Helper` (`Infinite Stamina`, `Better Movement`, `Auto Equip Gear`, `Auto Open/Bash Doors`, `Reset Character`), `Blatant` (`No Clip`, `Fly`, `Gun Kill Aura`), `Removals` (`No Ragdoll`, `No Weight`, `No Downed`, `No Flashbangs`, `No Fall Damage`, `No Jump Cooldown`, `No Block Slowdown`, `No Item Use Slowdown`, `Character Rotate`), `Underground` (`Underground`, `Underground Depth`)
     - `Movement`: `Flight & Speed`, `Session QoL` (`Anti-AFK`, `Infinite Stamina`)
-    - `Visuals & FPS`: `ESP`, `FPS Booster`
+  - `UTILITY` → **`Visuals`**:
+    - `ESP`: `ESP Settings`, `Chams`, `Healthbar`, `Weapons`, `Skeleton ESP`, `NPCs`, `Boxes`, `Distances`, `Names`, `Options`
+    - `Footsteps & Radar`: `Footsteps`, `Direction ESP`
+    - `Gun Visuals`: `Bullet tracers` (`3D Beam`), `Bullet Hit Markers` (`2D Crosshair X + Dot`)
+    - `World & FPS`: `ESP (Max 25)`, `Performance / FPS`
+    - `Ambient`: `Atmosphere Visuals` (`Ambient Enabled`, warna & slider `Atmosphere`), `Camera` (`Fullbright`, `No Fog`)
   - `UTILITY` → **`Settings`**:
-    - `Controls`: `Menu & Config` (`RightShift` toggle keybind)
+    - `Controls`: `Keybinds` (`RightShift` Menu, `F` Kill Aura), `Hotkeys` (`G` Pause, `Y` Fly, `N` Noclip)
     - `Debug`: `Inspector & Scanner`, `Lifecycle` (`Delete GUI (Full Cleanup)`)
-- **Overlay Terpisah**: `BlackoutRevivalFovUI` (`UIState.FovGui`) dibuat terpisah dari window utama agar lingkaran FOV tetap aktif meskipun menu utama di-minimize atau disembunyikan lewat `RightShift`.
-- **Dropdown Dinamis**: `cardAPI:AddDropdown` menyediakan `:SetOptions(newOpts)` dan `:SetLabelOnly(textVal)` untuk memperbarui daftar player online tanpa memicu callback whitelist dan tanpa meninggalkan koneksi tombol usang.
+- **Overlay Terpisah**: `BlackoutRevivalFovUI` (`UIState.FovGui`), `BlackoutRevivalVisualsUI` (`UIState.VisualsGui`), & `BlackoutRevivalEspUI` (`UIState.EspGui`) dibuat terpisah dari window utama agar lingkaran FOV, Hit Marker, dan 2D/Direction ESP tetap aktif meskipun menu utama di-minimize atau disembunyikan lewat `RightShift`.
+- **Komponen UI Baru**: `cardAPI:AddColorPicker` (swatch datar + tray ekspansi 8 preset & input Hex `#RRGGBB`, zero `UIGradient`) dan `cardAPI:AddDropdown` (`:SetOptions`, `:SetLabelOnly`).
 
 ---
 
@@ -65,8 +73,8 @@ Setiap `:Connect(...)` (workspace signals, `RunService`, `UserInputService`, `Pl
 Saat pengguna menutup menu via tombol `X` atau tombol `Delete GUI (Full Cleanup)`, `fullCleanup()` menjamin:
 1. Menghentikan semua loop (`Running = false`).
 2. Memutuskan seluruh koneksi di `Connections`.
-3. Mengembalikan semua hook & modifikasi game: `AimSuite.restoreSilentAimHook()` (`BulletHandler.Fire`), `restoreAllPrompts()`, `restoreAllWeaponStats()`, `restoreInstantLockpick()`, `disableFly()`, `restoreNoclip()`, `clearHighlights()`, `restoreFpsBooster()`, `restoreClutterHider()`, dan mereset `WalkSpeed = 16`.
-4. Menghancurkan `UIState.FovGui`, `UIState.ScreenGui`, dan `UIState.NotifGui`.
+3. Mengembalikan semua hook & modifikasi game: `AimSuite.restoreSilentAimHook()` (`BulletHandler.Fire`), `AimSuite.restoreExtendedReachHook()` (`Hitbox.SetPoints`), `AimSuite.clearGunVisuals()`, `AimSuite.clearEspSuite()` (2D ESP + `BR_Footstep` + Direction indicators), `AimSuite.restoreAmbientLighting()` (`Lighting` & `Atmosphere` + `BR_Atmosphere`), `AimSuite.restorePlayerFeatures()` (`MovementHandler`, `RagdollClient`, `FlashbangCore`, atribut `OverWeightCapacity`/`NoJumpCooldown`, `Underground` surface Y & collision), `restoreAllPrompts()`, `restoreAllWeaponStats()`, `restoreInstantLockpick()`, `disableFly()`, `restoreNoclip()`, `clearHighlights()`, `restoreFpsBooster()`, `restoreClutterHider()`, dan mereset `WalkSpeed = 16`.
+4. Menghancurkan `UIState.FovGui`, `UIState.VisualsGui`, `UIState.EspGui`, `UIState.ScreenGui`, dan `UIState.NotifGui`.
 
 ---
 
@@ -76,10 +84,10 @@ Pengujian dijalankan **tanpa executor Roblox** menggunakan mock engine di Lua 5.
 - **Mock Roblox Types & Services**: `Vector3`, `Vector2`, `UDim`, `UDim2`, `Color3`, `CFrame`, `NumberRange`, `TweenInfo`, `Enum`, `Instance.new` (lengkap dengan `ScreenGui`, `Frame`, `UIStroke`, `Highlight` tracker, attribute signals), `Workspace`, `Players` (`GetPlayers`, `PlayerAdded`, `PlayerRemoving`, `IsFriendsWith`), `ReplicatedStorage` (`GunStorage.Mods.BulletHandler`, `GunStorage.Events.Hit`, `MeleeStorage`, `Events.Loot.*`), `UserInputService` (`GetMouseLocation`), dan deterministic coroutine `task.spawn`/`task.wait`.
 - **Cakupan Suite**:
   - `Suite 1` & `1B`–`1D`: Audit statis anti-Rayfield/HttpGet/UIGradient, verifikasi token Biru Laut, responsif wide/narrow, sub-tab memory, slider step snapping, keybind isolation, notifikasi max-5, dan auto JSON config.
-  - `Suite 2–4`: Prompt scanner, `Instant Interactions`, busy/transition guards, `Kill Aura` melee remote & backoff, multi-target cap, dan fallback klik kamera.
-  - `Suite 5` & `5B`–`5D`: `Aim Modes` (`Silent Aim` / `Aimbot`), `BulletHandler.Fire` redirection + `Gravity = 0` + `TargetInformation`, `Always Hit` single-hit, `Hit Chance`, `Max Targeting Distance`, `Random` bone, `BlackoutRevivalFovUI` geometry & effects, serta `Whitelister` (`PlayerAdded`/`PlayerRemoving`, `Auto Whitelist Friends`, `Team`/`PartyId`/`RushPVE`).
-  - `Suite 6–11`: `Straight Bullet` (termasuk restore), `Instant Lockpick` (`Lockpick` & `SafeUnlock` 0 ms + respawn hook), `Auto Take Loot` (`Suite 8B`), `Fly`/`Noclip`/`WalkSpeed`/`Infinite Stamina` (`Suite 9B`), `ESP <= 25`, dan `FPS Booster` + Debug Inspectors.
-  - `Suite 12`: Verifikasi zero-leak (`ScreenGui`/`FovGui`/`NotifGui` hancur, semua hook & nilai asli pulih, `CountConnected() == 0` di semua signal, `#spawned == 0`).
+  - `Suite 2–4C`: Prompt scanner, `Instant Interactions`, busy/transition guards, `Kill Aura` melee remote & backoff, `Auto Parry` multi-signal (`Swinging` attr + `Animator` track, `ParryDelay`/`ParryCooldown`/guards), `Extended Melee Reach` (`Hitbox.SetPoints` hook + swing reach fallback), dan `Only Target NPCs`.
+  - `Suite 5` & `5B`–`5E`: `Aim Modes` (`Silent Aim` / `Aimbot`), `BulletHandler.Fire` redirection + `Gravity = 0` + `TargetInformation`, `Always Hit` single-hit, `Hit Chance`, `Max Targeting Distance`, `Random` bone, `BlackoutRevivalFovUI` geometry & effects, `Whitelister` (`PlayerAdded`/`PlayerRemoving`, `Auto Whitelist Friends`, `Team`/`PartyId`/`RushPVE`), serta **`Gun Visuals`** (`Suite 5E`: 3D `Beam` Bullet Tracers & 2D Bullet Hit Markers tanpa mutasi `config.Events`).
+  - `Suite 6–11`: `Straight Bullet` (termasuk restore), `Instant Lockpick` (`Lockpick` & `SafeUnlock` 0 ms + respawn hook), `Auto Take Loot` (`Suite 8B`), `Fly`/`Noclip`/`WalkSpeed`/`Infinite Stamina` (`Suite 9B`), `ESP <= 25`, `FPS Booster`, Keybinds (`Y` Fly / `N` Noclip), dan Debug Inspectors.
+  - `Suite 12–21`: Verifikasi zero-leak (`ScreenGui`/`FovGui`/`VisualsGui`/`EspGui`/`NotifGui` hancur, semua hook, `Lighting`/`Atmosphere`, `BR_Footstep`, `LocalScript`, atribut, & `Underground` pulih, `CountConnected() == 0`), **`Player -> Player`** (`Suite 13–16`), `AddColorPicker` + persistensi Hex (`Suite 17`), **`Combat -> Gun Mods`** (`Suite 18`), **`Visuals -> ESP`** (`Suite 19`), **`Visuals -> Footsteps & Radar`** (`Suite 20`), serta **`Visuals -> Ambient`** (`Suite 21`).
 
 ### Perintah Validasi Standar (Windows PowerShell 5.1)
 ```powershell

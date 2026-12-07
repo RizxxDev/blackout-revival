@@ -137,6 +137,19 @@ Color3 = {}
 function Color3.fromRGB(r, g, b)
 	return { R = r, G = g, B = b }
 end
+function Color3.new(r, g, b)
+	return { R = r or 0, G = g or 0, B = b or 0 }
+end
+
+ColorSequence = {}
+function ColorSequence.new(c)
+	return { Keypoints = { { Time = 0, Value = c }, { Time = 1, Value = c } } }
+end
+
+NumberSequence = {}
+function NumberSequence.new(v)
+	return { Keypoints = { { Time = 0, Value = v }, { Time = 1, Value = v } } }
+end
 
 CFrame = {}
 local CFrameMT
@@ -235,6 +248,8 @@ Enum = {
 		F = "F",
 		G = "G",
 		X = "X",
+		Y = "Y",
+		N = "N",
 		K = "K",
 		Unknown = "Unknown",
 	},
@@ -245,6 +260,7 @@ Enum = {
 		Gotham = "Gotham",
 		GothamMedium = "GothamMedium",
 		GothamBold = "GothamBold",
+		Code = "Code",
 	},
 	EasingStyle = {
 		Quad = "Quad",
@@ -280,6 +296,23 @@ Enum = {
 	},
 	TextTruncate = {
 		AtEnd = "AtEnd",
+	},
+	HumanoidStateType = {
+		Physics = "Physics",
+		GettingUp = "GettingUp",
+		Freefall = "Freefall",
+		Landed = "Landed",
+		Jumping = "Jumping",
+	},
+	Material = {
+		Neon = "Neon",
+		SmoothPlastic = "SmoothPlastic",
+		ForceField = "ForceField",
+		Glass = "Glass",
+	},
+	HighlightDepthMode = {
+		AlwaysOnTop = "AlwaysOnTop",
+		Occluded = "Occluded",
 	},
 }
 
@@ -351,16 +384,33 @@ local function makeInstance(className, name, parent)
 		CanCollide = true,
 		CastShadow = true,
 		Transparency = 0,
+		Rotation = 0,
+		TextSize = 14,
+		Material = "Plastic",
+		Color = Color3.fromRGB(255, 255, 255),
+		FillColor = Color3.fromRGB(255, 255, 255),
+		OutlineColor = Color3.fromRGB(255, 255, 255),
+		FillTransparency = 0.5,
+		OutlineTransparency = 0,
+		DepthMode = "AlwaysOnTop",
 		HoldDuration = 0.5,
 		MaxActivationDistance = 5,
 		ActionText = "",
 		ObjectText = "",
 		Text = "",
+		RichText = false,
+		TextStrokeTransparency = 1,
+		TextStrokeColor3 = Color3.fromRGB(0, 0, 0),
 		WalkSpeed = 16,
 		Health = 100,
 		MaxHealth = 100,
 		Sit = false,
 		PlatformStand = false,
+		JumpPower = 50,
+		AutoRotate = true,
+		StateEnabled = {},
+		CurrentState = "Running",
+		IsPlaying = false,
 		Value = 0,
 		AbsolutePosition = Vector2.new(100, 100),
 		AbsoluteSize = Vector2.new(200, 30),
@@ -478,6 +528,31 @@ local function makeInstance(className, name, parent)
 				curr = curr.Parent
 			end
 			return false
+		end,
+		SetStateEnabled = function(self, st, val)
+			self.StateEnabled[st] = val
+		end,
+		GetStateEnabled = function(self, st)
+			return self.StateEnabled[st] ~= false
+		end,
+		GetState = function(self)
+			return self.CurrentState
+		end,
+		ChangeState = function(self, st)
+			self.CurrentState = st
+		end,
+		BreakJoints = function(self)
+			self._brokenJoints = true
+			local h = self:FindFirstChildOfClass("Humanoid")
+			if h then
+				h.Health = 0
+			end
+		end,
+		Play = function(self)
+			self.IsPlaying = true
+		end,
+		Stop = function(self)
+			self.IsPlaying = false
 		end,
 		GetPivot = function(self)
 			return self.CFrame
@@ -624,7 +699,11 @@ local function resetWorldAndRun(setupFn)
 	hrp.CFrame = CFrame.new(0, 3, 0)
 	local torso = makeInstance("Part", "Torso", char)
 	torso.CanCollide = false
+	local head = makeInstance("Part", "Head", char)
+	head.Position = Vector3.new(0, 4.5, 0)
 	local hum = makeInstance("Humanoid", "Humanoid", char)
+	local movementHandler = makeInstance("LocalScript", "MovementHandler", char)
+	local ragdollClient = makeInstance("LocalScript", "RagdollClient", char)
 
 	local npcsFolder = makeInstance("Folder", "NPCs", Workspace)
 	local customNpcs = makeInstance("Folder", "Custom", npcsFolder)
@@ -645,6 +724,8 @@ local function resetWorldAndRun(setupFn)
 	local backpack = makeInstance("Backpack", "Backpack", localPlayer)
 	local storageFolder = makeInstance("Folder", "Storage", localPlayer)
 	storageFolder:SetAttribute("Stamina", 100)
+	local storageBackpack = makeInstance("Folder", "Backpack", storageFolder)
+	local equippedGear = makeInstance("Folder", "EquippedGear", storageFolder)
 	local playerGui = makeInstance("PlayerGui", "PlayerGui", localPlayer)
 	local gunCache = makeInstance("Folder", "GunCache", playerGui)
 	local gunUuid = makeInstance("Folder", "uuid-1", gunCache)
@@ -668,6 +749,20 @@ local function resetWorldAndRun(setupFn)
 	local mainGui = makeInstance("ScreenGui", "MainGui", playerGui)
 	local lootFrame = makeInstance("Frame", "LootFrame", mainGui)
 	lootFrame.Visible = false
+	local downedFrame = makeInstance("Frame", "DownedFrame", mainGui)
+	downedFrame.Visible = false
+	local overScreenEffects = makeInstance("Folder", "OverScreenEffects", mainGui)
+	local psFlash = makeInstance("Frame", "Flash", overScreenEffects)
+	psFlash.BackgroundTransparency = 1
+	local flashbangGui = makeInstance("ScreenGui", "Flashbang", playerGui)
+	local flashOverlay = makeInstance("Frame", "Flash", flashbangGui)
+	flashOverlay.BackgroundTransparency = 1
+	local blindOverlay = makeInstance("Frame", "Blind", flashbangGui)
+	blindOverlay.BackgroundTransparency = 1
+	local flashbangCore = makeInstance("LocalScript", "FlashbangCore", flashbangGui)
+	local flashSounds = makeInstance("Folder", "Sounds", flashbangCore)
+	local flashSound = makeInstance("Sound", "Flash", flashSounds)
+	local ringingSound = makeInstance("Sound", "Ringing", flashSounds)
 
 	local minigamesFolder = makeInstance("Folder", "Minigames", playerGui)
 	local minigameHandler = makeInstance("Folder", "MinigameHandler", minigamesFolder)
@@ -731,6 +826,11 @@ local function resetWorldAndRun(setupFn)
 		pTorso.Position = pos or Vector3.new(0, 5, -20)
 		local pUpper = makeInstance("Part", "UpperTorso", mdl)
 		pUpper.Position = (pos or Vector3.new(0, 5, -20)) + Vector3.new(0, 0.5, 0)
+		local pBase = pos or Vector3.new(0, 5, -20)
+		makeInstance("Part", "Left Arm", mdl).Position = pBase + Vector3.new(-1.5, 0, 0)
+		makeInstance("Part", "Right Arm", mdl).Position = pBase + Vector3.new(1.5, 0, 0)
+		makeInstance("Part", "Left Leg", mdl).Position = pBase + Vector3.new(-0.5, -2, 0)
+		makeInstance("Part", "Right Leg", mdl).Position = pBase + Vector3.new(0.5, -2, 0)
 		local pHum = makeInstance("Humanoid", "Humanoid", mdl)
 		pHum.MaxHealth = (opts and opts.maxHp) or 100
 		pHum.Health = (opts and opts.hp) or pHum.MaxHealth
@@ -855,6 +955,36 @@ local function resetWorldAndRun(setupFn)
 	gunHitRemote.FireServer = function(_, part, bulletId)
 		table.insert(gunHitCalls, { part = part, bulletId = bulletId })
 	end
+	local gunShootCalls = {}
+	local gunShootRemote = makeInstance("RemoteEvent", "Shoot", gunEvents)
+	gunShootRemote.FireServer = function(_, origin, aimCF, mode, fireArg, shootId, bulletId, extra)
+		table.insert(gunShootCalls, {
+			origin = origin,
+			aimCF = aimCF,
+			mode = mode,
+			fireArg = fireArg,
+			shootId = shootId,
+			bulletId = bulletId,
+			extra = extra,
+		})
+	end
+	local rsItems = makeInstance("Folder", "Items", rsEvents)
+	local equipGearCalls = {}
+	local equipGearRemote = makeInstance("RemoteEvent", "EquipGear", rsItems)
+	equipGearRemote.FireServer = function(_, item)
+		table.insert(equipGearCalls, item)
+	end
+	local rsPlayer = makeInstance("Folder", "Player", rsEvents)
+	local bashCalls = {}
+	local bashRemote = makeInstance("RemoteEvent", "Bash", rsPlayer)
+	bashRemote.FireServer = function(_, door, dirFlag)
+		table.insert(bashCalls, { door = door, dir = dirFlag })
+	end
+	local negateCalls = {}
+	local negateRemote = makeInstance("RemoteEvent", "Negate", rsPlayer)
+	negateRemote.FireServer = function(_, part)
+		table.insert(negateCalls, part)
+	end
 	local bulletFireCalls = {}
 	local bulletHandlerMod = makeInstance("ModuleScript", "BulletHandler", gunMods)
 	local function origBulletFire(selfArg, origin, direction, shootId, bulletId, config)
@@ -876,6 +1006,9 @@ local function resetWorldAndRun(setupFn)
 		Bandage = { Stackable = true },
 		Medkit = { Stackable = false },
 		LockedRifle = { Stackable = false, Requirements = { Level = 99 } },
+		TacticalVest = { Compatibility = { Type = "Armor" } },
+		CombatHelmet = { Compatibility = { Type = "Helmet" } },
+		GasMask = { Compatibility = { Type = "Helmet" } },
 	}
 	local itemSharedMod = makeInstance("ModuleScript", "Shared", itemDbMod)
 	itemSharedMod._mockModule = {
@@ -888,8 +1021,36 @@ local function resetWorldAndRun(setupFn)
 	}
 	local lightingSvc = makeInstance("Lighting", "Lighting", nil)
 	lightingSvc.GlobalShadows = true
+	lightingSvc.Ambient = Color3.fromRGB(40, 45, 55)
+	lightingSvc.OutdoorAmbient = Color3.fromRGB(50, 55, 65)
+	lightingSvc.Brightness = 1
+	lightingSvc.ClockTime = 0
+	lightingSvc.FogStart = 20
+	lightingSvc.FogEnd = 250
+	lightingSvc.ExposureCompensation = 0
+	local atmosphere = makeInstance("Atmosphere", "Atmosphere", lightingSvc)
+	atmosphere.Color = Color3.fromRGB(199, 170, 107)
+	atmosphere.Decay = Color3.fromRGB(92, 60, 13)
+	atmosphere.Glare = 0.2
+	atmosphere.Haze = 2.5
+	atmosphere.Density = 0.45
 	local bloomEffect = makeInstance("BloomEffect", "Bloom", lightingSvc)
 	bloomEffect.Enabled = true
+	local flashBlur = makeInstance("BlurEffect", "FlashBlur", lightingSvc)
+	flashBlur.Size = 0
+	local blur2 = makeInstance("BlurEffect", "Blur2", lightingSvc)
+	blur2.Size = 0
+	local flashCC = makeInstance("ColorCorrectionEffect", "FlashCC", lightingSvc)
+	flashCC.Contrast = 0
+	flashCC.Saturation = 0
+	flashCC.TintColor = Color3.new(1, 1, 1)
+
+	local soundSvc = makeInstance("SoundService", "SoundService", nil)
+	local genSoundGroup = makeInstance("SoundGroup", "GeneralSoundGroup", soundSvc)
+	local soundEq = makeInstance("EqualizerSoundEffect", "Eq", genSoundGroup)
+	soundEq.Enabled = false
+	local downedEq = makeInstance("EqualizerSoundEffect", "DownedEq", genSoundGroup)
+	downedEq.Enabled = false
 
 	local virtualUserClicks = 0
 	local virtualUserSvc = {
@@ -977,6 +1138,7 @@ local function resetWorldAndRun(setupFn)
 			if name == "TweenService" then return tweenSvc end
 			if name == "HttpService" then return httpSvc end
 			if name == "CoreGui" then return coreGui end
+			if name == "SoundService" then return soundSvc end
 			return nil
 		end,
 	}
@@ -999,6 +1161,28 @@ local function resetWorldAndRun(setupFn)
 		replicatedStorage = replicatedStorage,
 		gunHitRemote = gunHitRemote,
 		gunHitCalls = gunHitCalls,
+		gunShootCalls = gunShootCalls,
+		equipGearCalls = equipGearCalls,
+		bashCalls = bashCalls,
+		negateCalls = negateCalls,
+		movementHandler = movementHandler,
+		ragdollClient = ragdollClient,
+		storageBackpack = storageBackpack,
+		equippedGear = equippedGear,
+		downedFrame = downedFrame,
+		psFlash = psFlash,
+		flashbangGui = flashbangGui,
+		flashOverlay = flashOverlay,
+		blindOverlay = blindOverlay,
+		flashbangCore = flashbangCore,
+		flashSound = flashSound,
+		ringingSound = ringingSound,
+		soundSvc = soundSvc,
+		soundEq = soundEq,
+		downedEq = downedEq,
+		flashBlur = flashBlur,
+		blur2 = blur2,
+		flashCC = flashCC,
 		bulletHandlerMod = bulletHandlerMod,
 		origBulletFire = origBulletFire,
 		bulletFireCalls = bulletFireCalls,
@@ -1015,6 +1199,7 @@ local function resetWorldAndRun(setupFn)
 		getOrigSafeCalls = function() return origSafeCalls end,
 		getOrigLockCalls = function() return origLockCalls end,
 		lightingSvc = lightingSvc,
+		atmosphere = atmosphere,
 		bloomEffect = bloomEffect,
 		camera = camera,
 		char = char,
@@ -1072,6 +1257,10 @@ local function spawnZombie(env, name, pos, maxHp, parentFolder)
 	zHead.Position = pos + Vector3.new(0, 1.5, 0)
 	local zTorso = env.makeInstance("Part", "Torso", mdl)
 	zTorso.Position = pos
+	env.makeInstance("Part", "Left Arm", mdl).Position = pos + Vector3.new(-1.5, 0, 0)
+	env.makeInstance("Part", "Right Arm", mdl).Position = pos + Vector3.new(1.5, 0, 0)
+	env.makeInstance("Part", "Left Leg", mdl).Position = pos + Vector3.new(-0.5, -2, 0)
+	env.makeInstance("Part", "Right Leg", mdl).Position = pos + Vector3.new(0.5, -2, 0)
 	local zHum = env.makeInstance("Humanoid", "Humanoid", mdl)
 	zHum.MaxHealth = maxHp or 100
 	zHum.Health = maxHp or 100
@@ -1095,19 +1284,30 @@ do
 	assertEq(ui.sections[1], "MAIN", "Section 1 is MAIN")
 	assertEq(ui.sections[2], "UTILITY", "Section 2 is UTILITY")
 
-	assertEq(#ui.pages, 4, "4 sidebar pages created")
+	assertEq(#ui.pages, 5, "5 sidebar pages created")
 	assertEq(ui.pages[1], "Combat", "Page 1 name")
 	assertEq(ui.pages[2], "Loot", "Page 2 name")
 	assertEq(ui.pages[3], "Player", "Page 3 name")
-	assertEq(ui.pages[4], "Settings", "Page 4 name")
+	assertEq(ui.pages[4], "Visuals", "Page 4 name")
+	assertEq(ui.pages[5], "Settings", "Page 5 name")
 
-	assertEq(#ui.tabs["Combat"], 3, "Combat has 3 sub-tabs")
+	assertEq(#ui.tabs["Combat"], 5, "Combat has 5 sub-tabs")
 	assertEq(ui.tabs["Combat"][1], "Overview", "Combat sub-tab 1")
 	assertEq(ui.tabs["Combat"][2], "Aim & Weapon", "Combat sub-tab 2")
 	assertEq(ui.tabs["Combat"][3], "FOV & Whitelist", "Combat sub-tab 3")
+	assertEq(ui.tabs["Combat"][4], "Gun Mods", "Combat sub-tab 4")
+	assertEq(ui.tabs["Combat"][5], "Melee", "Combat sub-tab 5")
 	assertEq(#ui.tabs["Loot"], 1, "Loot has only 1 sub-tab")
 	assertEq(ui.tabs["Loot"][1], "Looting", "Loot sub-tab 1 is Looting")
 	assertEq(#ui.tabs["Player"], 2, "Player has 2 sub-tabs")
+	assertEq(ui.tabs["Player"][1], "Player", "Player sub-tab 1")
+	assertEq(ui.tabs["Player"][2], "Movement", "Player sub-tab 2")
+	assertEq(#ui.tabs["Visuals"], 5, "Visuals has 5 sub-tabs")
+	assertEq(ui.tabs["Visuals"][1], "ESP", "Visuals sub-tab 1")
+	assertEq(ui.tabs["Visuals"][2], "Footsteps & Radar", "Visuals sub-tab 2")
+	assertEq(ui.tabs["Visuals"][3], "Gun Visuals", "Visuals sub-tab 3")
+	assertEq(ui.tabs["Visuals"][4], "World & FPS", "Visuals sub-tab 4")
+	assertEq(ui.tabs["Visuals"][5], "Ambient", "Visuals sub-tab 5")
 	assertEq(#ui.tabs["Settings"], 2, "Settings has 2 sub-tabs")
 
 	-- Responsive wide window: 1920x1080 viewport -> 680x420, sidebar 180, 2 columns
@@ -1185,6 +1385,34 @@ do
 	assertTrue(ui.controls.IncludeAIToggle ~= nil and ui.controls.AlwaysHitToggle ~= nil, "Silent Aim toggles exist")
 	assertTrue(ui.controls.MaxTargetDistanceSlider ~= nil and ui.controls.HitChanceSlider ~= nil, "MaxDist and HitChance sliders exist")
 	assertTrue(ui.controls.WhitelistPlayersDropdown ~= nil, "WhitelistPlayersDropdown exists")
+
+	-- Verify Combat -> Melee & Combat -> Gun Mods & Visuals cards & controls
+	local meleeScroll = ui.contentContainer:FindFirstChild("TabScroll_Combat_Melee")
+	local gunModsScroll = ui.contentContainer:FindFirstChild("TabScroll_Combat_Gun Mods")
+	local gvScroll = ui.contentContainer:FindFirstChild("TabScroll_Visuals_Gun Visuals")
+	local espScroll = ui.contentContainer:FindFirstChild("TabScroll_Visuals_ESP")
+	local fsScroll = ui.contentContainer:FindFirstChild("TabScroll_Visuals_Footsteps & Radar")
+	assertTrue(meleeScroll ~= nil and gunModsScroll ~= nil and gvScroll ~= nil and espScroll ~= nil and fsScroll ~= nil, "Melee, Gun Mods, ESP, Footsteps & Gun Visuals scrolls exist")
+	assertTrue(gunModsScroll:FindFirstChild("Column1"):FindFirstChild("Card_Gun") ~= nil, "Card_Gun exists in Gun Mods")
+	assertTrue(espScroll:FindFirstChild("Column1"):FindFirstChild("Card_ESP Settings") ~= nil, "Card_ESP Settings exists")
+	assertTrue(espScroll:FindFirstChild("Column2"):FindFirstChild("Card_Boxes") ~= nil, "Card_Boxes exists")
+	assertTrue(fsScroll:FindFirstChild("Column1"):FindFirstChild("Card_Footsteps") ~= nil, "Card_Footsteps exists")
+	assertTrue(fsScroll:FindFirstChild("Column2"):FindFirstChild("Card_Direction ESP") ~= nil, "Card_Direction ESP exists")
+	assertTrue(meleeScroll:FindFirstChild("Column1"):FindFirstChild("Card_Melee Settings") ~= nil, "Card_Melee Settings exists")
+	assertTrue(meleeScroll:FindFirstChild("Column1"):FindFirstChild("Card_Kill Aura") ~= nil, "Card_Kill Aura moved to Melee")
+	assertTrue(meleeScroll:FindFirstChild("Column2"):FindFirstChild("Card_Auto Parry") ~= nil, "Card_Auto Parry exists")
+	assertTrue(meleeScroll:FindFirstChild("Column2"):FindFirstChild("Card_Melee Reach") ~= nil, "Card_Melee Reach exists")
+	assertTrue(gvScroll:FindFirstChild("Column1"):FindFirstChild("Card_Bullet tracers") ~= nil, "Card_Bullet tracers exists")
+	assertTrue(gvScroll:FindFirstChild("Column2"):FindFirstChild("Card_Bullet Hit Markers") ~= nil, "Card_Bullet Hit Markers exists")
+	assertTrue(ui.controls.AutoParryToggle ~= nil and ui.controls.ExtendedMeleeReachToggle ~= nil, "Melee Parry & Reach toggles exist")
+	assertTrue(ui.controls.BulletTracersToggle ~= nil and ui.controls.HitMarkersToggle ~= nil, "Gun Visuals toggles exist")
+	local playerMainScroll = ui.contentContainer:FindFirstChild("TabScroll_Player_Player")
+	assertTrue(playerMainScroll ~= nil, "Player -> Player sub-tab scroll exists")
+	assertTrue(playerMainScroll:FindFirstChild("Column1"):FindFirstChild("Card_Helper") ~= nil, "Card_Helper exists")
+	assertTrue(playerMainScroll:FindFirstChild("Column1"):FindFirstChild("Card_Blatant") ~= nil, "Card_Blatant exists")
+	assertTrue(playerMainScroll:FindFirstChild("Column2"):FindFirstChild("Card_Removals") ~= nil, "Card_Removals exists")
+	assertTrue(playerMainScroll:FindFirstChild("Column2"):FindFirstChild("Card_Underground") ~= nil, "Card_Underground exists")
+	assertEq(ui.controls.InstantRespawnToggle, nil, "InstantRespawnToggle skipped as requested")
 	for _, removedFlag in ipairs({
 		"AutoLootToggle", "AutoOpenContainersToggle", "AutoGrabLootFrameToggle",
 		"AutoStartLockpickToggle", "AutoWinMinigameToggle", "MinigameWinDelaySlider",
@@ -1234,7 +1462,9 @@ do
 	local narrowOverview = nUi.contentContainer:FindFirstChild("TabScroll_Combat_Overview")
 	assertTrue(narrowOverview:FindFirstChild("Column2") == nil, "Narrow mode omits Column2")
 	local col1 = narrowOverview:FindFirstChild("Column1")
-	assertTrue(col1:FindFirstChild("Card_Kill Aura") ~= nil, "Column 2 cards fallback into Column1 in narrow mode")
+	assertTrue(col1:FindFirstChild("Card_Combat Summary") ~= nil, "Column 2 cards fallback into Column1 in narrow mode")
+	local narrowMeleeCol1 = nUi.contentContainer:FindFirstChild("TabScroll_Combat_Melee"):FindFirstChild("Column1")
+	assertTrue(narrowMeleeCol1:FindFirstChild("Card_Auto Parry") ~= nil, "Melee Column 2 cards fallback into Column1 in narrow mode")
 end
 
 -- Suite 1C: Window Controls, Minimize (52px), Keybind Capture & Step/Integer Sliders
@@ -1301,6 +1531,12 @@ do
 	assertEq(ui.controls.HitChanceSlider:Get(), 45, "HitChanceSlider snapped 47 to 45 (step 5)")
 	ui.controls.KillAuraRangeSlider:Set(64.7)
 	assertEq(ui.controls.KillAuraRangeSlider:Get(), 65, "KillAuraRangeSlider rounded to integer 65 (step 1)")
+	ui.controls.ParryCooldownSlider:Set(0.47)
+	assertNear(ui.controls.ParryCooldownSlider:Get(), 0.5, 0.001, "ParryCooldownSlider snapped 0.47 to 0.5 (step 0.1)")
+	ui.controls.TracerLifetimeSlider:Set(1.54)
+	assertNear(ui.controls.TracerLifetimeSlider:Get(), 1.5, 0.001, "TracerLifetimeSlider snapped 1.54 to 1.5 (step 0.1)")
+	assertEq(ui.controls.FlyKeybind.Button.Text, "Y", "FlyKeybind defaults to Y")
+	assertEq(ui.controls.NoclipKeybind.Button.Text, "N", "NoclipKeybind defaults to N")
 
 	-- CloseButton (X) triggers fullCleanup()
 	ui.closeBtn.MouseButton1Click:Fire()
@@ -1373,7 +1609,8 @@ end
 -- Suite 3: Blackout Revival Zombie Filtering & Folder Override
 do
 	local env = resetWorldAndRun()
-	-- Teammate in Workspace.Chars
+	-- Teammate in Workspace.Chars (RushPVE=true co-op ally as in datamodel-dump)
+	env.char:SetAttribute("RushPVE", true)
 	local teammate = env.makeInstance("Model", "kazxtem", env.charsFolder)
 	env.makeInstance("Part", "HumanoidRootPart", teammate).Position = Vector3.new(0, 3, -5)
 	env.makeInstance("Humanoid", "Humanoid", teammate)
@@ -1388,8 +1625,10 @@ do
 	local deadZ, deadHum = spawnZombie(env, "DeadWraith", Vector3.new(0, 3, -7), 100)
 	deadHum.Health = 0
 
-	-- Valid Nightbound Wraith
+	-- Valid Nightbound Wraith (Melee Kill Aura requires melee equipped)
 	local wraith = spawnZombie(env, "Nightbound Wraith", Vector3.new(0, 3, -15), 100)
+	env.makeInstance("Model", "ServerMeleeModel", env.char)
+	env.uiState.controls.KillAuraModeDropdown:Set({ "Melee Click Fallback" })
 
 	env.uiState.controls.KillAuraToggle:Set(true)
 	env.advanceClock(1)
@@ -1410,6 +1649,8 @@ end
 do
 	local env = resetWorldAndRun()
 	local startPos = Vector3.new(env.hrp.Position.X, env.hrp.Position.Y, env.hrp.Position.Z)
+	env.makeInstance("Model", "ServerMeleeModel", env.char)
+	env.uiState.controls.KillAuraModeDropdown:Set({ "Melee Click Fallback" })
 	spawnZombie(env, "NearWraith", Vector3.new(0, 3, -15), 100)
 	local farZ, farHum = spawnZombie(env, "FarWraith", Vector3.new(0, 3, -40), 100)
 
@@ -1518,17 +1759,141 @@ do
 		env.char:SetAttribute(guardAttr, false)
 	end
 
-	-- 7: Mode switching when ServerMeleeModel removed
+	-- 7: Strict Melee-Only Kill Aura: removing melee & holding gun must NEVER click or swing
 	serverMelee:Destroy()
+	local gunTool4B = mk("Tool", "Pistol", env.char)
+	mk("Folder", "GunStatus", gunTool4B)
 	env.uiState.controls.KillAuraModeDropdown:Set({ "Melee Remote Only" })
 	env.advanceClock(1)
 	env.stepTasks(1)
-	assertEq(env.getMouseClicks(), 0, "Melee Remote Only does not fall back to mouse1click")
+	assertEq(env.getMouseClicks(), 0, "Melee Remote Only does not fire mouse1click without melee")
+	assertEq(#swingCalls, 4, "Melee Remote Only does not swing without melee")
 
-	env.uiState.controls.KillAuraModeDropdown:Set({ "Auto (Melee Remote + Gun Click)" })
+	env.uiState.controls.KillAuraModeDropdown:Set({ "Melee Click Fallback" })
 	env.advanceClock(1)
 	env.stepTasks(1)
-	assertEq(env.getMouseClicks(), 1, "Auto mode falls back to mouse1click when no melee equipped")
+	assertEq(env.getMouseClicks(), 0, "Melee Click Fallback NEVER fires mouse1click when holding a gun")
+	assertEq(#swingCalls, 4, "Melee Click Fallback does not swing without melee")
+end
+
+-- Suite 4C: Auto Parry (Multi-Signal + Cooldown/Delay/Guards), Extended Melee Reach & Only Target NPCs
+do
+	local env = resetWorldAndRun()
+	local mk = env.makeInstance
+	local meleeStorage = mk("Folder", "MeleeStorage", env.replicatedStorage)
+	local meleeEvents = mk("Folder", "Events", meleeStorage)
+	local meleeMods = mk("Folder", "Mods", meleeStorage)
+
+	local swingCalls = {}
+	local hitCalls = {}
+	local blockCalls = 0
+	local swingRemote = mk("RemoteFunction", "Swing", meleeEvents)
+	swingRemote.InvokeServer = function(_, a1, a2, a3)
+		table.insert(swingCalls, { a1 = a1, a2 = a2, a3 = a3 })
+		return { Animation = "rbxassetid://1", Speed = 1 }
+	end
+	local hitRemote = mk("RemoteEvent", "Hit", meleeEvents)
+	hitRemote.FireServer = function(_, part, pos)
+		table.insert(hitCalls, { part = part, pos = pos })
+	end
+	local blockRemote = mk("RemoteFunction", "Block", meleeEvents)
+	blockRemote.InvokeServer = function()
+		blockCalls = blockCalls + 1
+		return true
+	end
+
+	local hitboxPtsCalls = {}
+	local hitboxMod = mk("ModuleScript", "Hitbox", meleeMods)
+	local function origSetPoints(selfArg, obj, points)
+		table.insert(hitboxPtsCalls, { obj = obj, points = points })
+		return true
+	end
+	hitboxMod._mockModule = { SetPoints = origSetPoints }
+
+	local serverMelee = mk("Model", "ServerMeleeModel", env.char)
+	local wraithModel = select(1, spawnZombie(env, "AttackWraith", Vector3.new(0, 3, -15), 100))
+	local wHum = wraithModel:FindFirstChildOfClass("Humanoid")
+	local wAnim = mk("Animator", "Animator", wHum)
+	local mockTracks = {}
+	wAnim.GetPlayingAnimationTracks = function()
+		return mockTracks
+	end
+
+	-- Auto Parry triggers via Swinging attribute when enemy in Detection Range
+	env.uiState.controls.KillAuraRangeSlider:Set(25)
+	env.uiState.controls.ParryCooldownSlider:Set(0.5)
+	env.uiState.controls.ParryDelaySlider:Set(0)
+	env.uiState.controls.AutoParryToggle:Set(true)
+	env.advanceClock(1)
+	wraithModel:SetAttribute("Swinging", true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(blockCalls, 1, "Auto Parry invoked Events.Block on Swinging=true")
+
+	-- Parry Cooldown prevents immediate spam
+	env.advanceClock(0.2)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(blockCalls, 1, "Parry Cooldown blocked repeat parry at +0.2s")
+
+	-- Animator animation track triggers parry (non-idle track with TimePosition < 0.35)
+	wraithModel:SetAttribute("Swinging", false)
+	env.advanceClock(0.6)
+	mockTracks = { { Name = "SlashOverhead", TimePosition = 0.05 } }
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(blockCalls, 2, "Auto Parry triggered on enemy attack animation track")
+	mockTracks = {}
+
+	-- Parry Delay schedules parry cleanly
+	env.advanceClock(0.6)
+	env.uiState.controls.ParryDelaySlider:Set(0.15)
+	wraithModel:SetAttribute("PreparingSwing", true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(blockCalls, 2, "Parry Delay=0.15s held immediate invoke")
+	wraithModel:SetAttribute("PreparingSwing", false)
+	env.advanceClock(0.2)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(blockCalls, 3, "Delayed Auto Parry invoked after 0.15s elapsed")
+	env.uiState.controls.ParryDelaySlider:Set(0)
+
+	-- BlockingCooldown & Include NPC=false guards
+	env.advanceClock(0.6)
+	env.char:SetAttribute("BlockingCooldown", true)
+	wraithModel:SetAttribute("Swinging", true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(blockCalls, 3, "BlockingCooldown blocked Auto Parry")
+	env.char:SetAttribute("BlockingCooldown", false)
+
+	env.uiState.controls.MeleeIncludeNPCToggle:Set(false)
+	env.advanceClock(0.6)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(blockCalls, 3, "Include NPC=false skipped NPC attack in Auto Parry")
+	wraithModel:SetAttribute("Swinging", false)
+
+	-- Extended Melee Reach: hooks Hitbox.SetPoints without mutating caller points, plus fallback swing hit
+	local origPts = { Vector3.new(0, 0, -2) }
+	env.uiState.controls.ExtendedMeleeReachToggle:Set(true)
+	hitboxMod._mockModule:SetPoints(serverMelee, origPts)
+	assertEq(#hitboxPtsCalls, 1, "Hitbox.SetPoints called")
+	assertEq(#origPts, 1, "Original points table not mutated")
+	assertTrue(#hitboxPtsCalls[1].points > 1, "Extended Reach appended scaled raycast points")
+
+	-- Direct swing reach fallback targets enemy player within Detection Range
+	env.addMockPlayer("ReachVictim", 601, Vector3.new(0, 3, -18))
+	env.char:SetAttribute("Swinging", true)
+	env.advanceClock(0.5)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(#hitCalls, 1, "Extended Reach fired MeleeHitRemote while character Swinging")
+	env.char:SetAttribute("Swinging", false)
+
+	env.uiState.controls.ExtendedMeleeReachToggle:Set(false)
+	assertEq(hitboxMod._mockModule.SetPoints, origSetPoints, "Extended Reach restored Hitbox.SetPoints on OFF")
+
+	-- Only Target NPCs skips player ReachVictim in Kill Aura
+	env.uiState.controls.MeleeIncludeNPCToggle:Set(true)
+	env.uiState.controls.KillAuraOnlyNpcsToggle:Set(true)
+	env.uiState.controls.KillAuraToggle:Set(true)
+	env.advanceClock(1)
+	env.stepTasks(1)
+	assertTrue(#swingCalls >= 1 and swingCalls[1].a3 == wraithModel, "Only Target NPCs targeted AttackWraith instead of ReachVictim")
 end
 
 -- Suite 5: Aim Modes (Silent Aim, Aimbot Hold RMB, Aimbot Always), WallCheck, Include AI, BlockAimAssist, Priority, Part
@@ -1805,6 +2170,83 @@ do
 		if opt == "EnemyBob" then stillHasBob = true end
 	end
 	assertEq(stillHasBob, false, "PlayerRemoving cleared EnemyBob from WhitelistPlayersDropdown")
+end
+
+-- Suite 5E: Gun Visuals (3D Beam Bullet Tracers & 2D World-Projected Bullet Hit Markers)
+do
+	local env = resetWorldAndRun()
+	local ui = env.uiState
+	assertTrue(ui.visualsGui ~= nil, "BlackoutRevivalVisualsUI created")
+
+	local _, _, enemyHead = env.addMockPlayer("TracerTarget", 701, Vector3.new(4, 5, -25))
+	ui.controls.AutoAimToggle:Set(true)
+	ui.controls.BulletTracersToggle:Set(true)
+	ui.controls.TracerStyleDropdown:Set("Laser")
+	ui.controls.TracerColorDropdown:Set("Cyan")
+	ui.controls.TracerSizeSlider:Set(1.5)
+	ui.controls.TracerBrightnessSlider:Set(0.8)
+	ui.controls.TracerLifetimeSlider:Set(1.0)
+	ui.controls.HitMarkersToggle:Set(true)
+	ui.controls.MarkerSizeSlider:Set(40)
+	ui.controls.MarkerTransparencySlider:Set(0.8)
+	ui.controls.MarkerLifetimeSlider:Set(0.8)
+	env.runSvc.RenderStepped:Fire(0.016)
+
+	local origEventsCalled = 0
+	local origEvents = {
+		OnHit = function(part, rayRes, userData)
+			origEventsCalled = origEventsCalled + 1
+			env.gunHitRemote:FireServer(part, userData.BulletID)
+		end,
+	}
+	local cfg = {
+		Player = env.localPlayer,
+		Settings = { Firing = { Gravity = 1.2, MaxRange = 250 } },
+		Events = origEvents,
+	}
+
+	-- Mode 1: Always Hit = false -> spawns tracer Beam & wraps cloned Events.OnHit without mutating caller table
+	local savedOnHitFn = origEvents.OnHit
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 1, 901, cfg)
+	assertEq(origEvents.OnHit, savedOnHitFn, "Caller config.Events.OnHit was not mutated")
+
+	local anchor = Workspace:FindFirstChild("BR_TracerAnchor")
+	assertTrue(anchor ~= nil, "Bullet Tracer spawned BR_TracerAnchor in Workspace")
+	local beam = anchor:FindFirstChild("BR_BulletTracer")
+	assertTrue(beam ~= nil, "Bullet Tracer created Beam")
+	assertNear(beam.Width0, 1.5 * 0.15, 0.001, "Laser Tracer Style applied Width0=0.225")
+	assertEq(beam.Color.Keypoints[1].Value.B, 240, "Cyan Tracer Color applied B=240")
+
+	-- Simulate FastCast natural OnHit callback -> spawns HitMarker & calls original OnHit
+	env.bulletFireCalls[1].config.Events.OnHit(enemyHead, { Instance = enemyHead, Position = enemyHead.Position }, { BulletID = 901 })
+	assertEq(origEventsCalled, 1, "Wrapped OnHit forwarded to original OnHit")
+	local hm1 = ui.visualsGui:FindFirstChild("HitMarker")
+	assertTrue(hm1 ~= nil, "HitMarker spawned in VisualsGui on wrapped OnHit")
+	assertEq(hm1.Size.X.Offset, 40, "HitMarker applied MarkerSize=40")
+
+	-- Mode 2: Always Hit = true -> spawns HitMarker immediately
+	ui.controls.AlwaysHitToggle:Set(true)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 2, 902, cfg)
+	assertEq(origEventsCalled, 2, "Always Hit invoked original OnHit once")
+	local hmCount = 0
+	for _, ch in ipairs(ui.visualsGui:GetChildren()) do
+		if ch.Name == "HitMarker" then hmCount = hmCount + 1 end
+	end
+	assertEq(hmCount, 2, "Always Hit spawned second HitMarker immediately")
+
+	-- Expiry cleanup in RenderStepped
+	env.advanceClock(0.85)
+	env.runSvc.RenderStepped:Fire(0.016)
+	hmCount = 0
+	for _, ch in ipairs(ui.visualsGui:GetChildren()) do
+		if ch.Name == "HitMarker" then hmCount = hmCount + 1 end
+	end
+	assertEq(hmCount, 0, "HitMarkers destroyed after MarkerLifetime=0.8s")
+	assertTrue(Workspace:FindFirstChild("BR_TracerAnchor") ~= nil, "Tracer still alive before TracerLifetime=1.0s")
+
+	env.advanceClock(0.25)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(Workspace:FindFirstChild("BR_TracerAnchor"), nil, "Tracer destroyed after TracerLifetime=1.0s")
 end
 
 -- Suite 6: Straight Bullet (GunCache + Dynamic Add + Full Restore)
@@ -2171,8 +2613,10 @@ do
 		if ch.Name == "NotifCard" then notifCards = notifCards + 1 end
 	end
 	assertTrue(notifCards >= 2, "Keybind G notified pause")
-	env.uiState.controls.FlyKeybind.Callback()
-	assertEq(env.uiState.controls.FlyToggle.Value, true, "Keybind X toggled Fly ON")
+	env.userInputSvc.InputBegan:Fire({ KeyCode = Enum.KeyCode.Y }, false)
+	assertEq(env.uiState.controls.FlyToggle.Value, true, "Keybind Y toggled Fly ON")
+	env.userInputSvc.InputBegan:Fire({ KeyCode = Enum.KeyCode.N }, false)
+	assertEq(env.uiState.controls.NoclipToggle.Value, true, "Keybind N toggled Noclip ON")
 
 	-- Discovery Scanners
 	local bag = env.makeInstance("Model", "DuffelBag", env.lootFolder)
@@ -2210,14 +2654,62 @@ do
 	env.uiState.controls.InstantLockpickToggle:Set(true)
 	env.uiState.controls.AutoTakeLootToggle:Set(true)
 	env.uiState.controls.InfiniteStaminaToggle:Set(true)
+	env.uiState.controls.AutoParryToggle:Set(true)
+	local ms12 = env.makeInstance("Folder", "MeleeStorage", env.replicatedStorage)
+	local mods12 = env.makeInstance("Folder", "Mods", ms12)
+	local hb12 = env.makeInstance("ModuleScript", "Hitbox", mods12)
+	local function origHb12() end
+	hb12._mockModule = { SetPoints = origHb12 }
+	env.uiState.controls.ExtendedMeleeReachToggle:Set(true)
+	env.uiState.controls.BulletTracersToggle:Set(true)
+	env.uiState.controls.HitMarkersToggle:Set(true)
+	env.uiState.controls.InstantBulletsToggle:Set(true)
+	env.uiState.controls.NoRecoilToggle:Set(true)
+	env.uiState.controls.AdvEspEnabledToggle:Set(true)
+	env.uiState.controls.BoxesFullToggle:Set(true)
+	env.uiState.controls.FootstepEspToggle:Set(true)
+	env.uiState.controls.DirectionEspToggle:Set(true)
+	env.uiState.controls.BetterMovementToggle:Set(true)
+	env.uiState.controls.AutoEquipGearToggle:Set(true)
+	env.uiState.controls.NoRagdollToggle:Set(true)
+	env.uiState.controls.NoFlashbangsToggle:Set(true)
+	env.char:SetAttribute("OverWeightCapacity", 4)
+	env.uiState.controls.NoWeightToggle:Set(true)
+	env.uiState.controls.NoJumpCooldownToggle:Set(true)
+	local preUndergroundY = env.hrp.Position.Y
+	env.uiState.controls.UndergroundToggle:Set(true)
+	env.runSvc.Stepped:Fire(0.016)
+	env.runSvc.RenderStepped:Fire(0.016)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 1, 999, {
+		Player = env.localPlayer,
+		Settings = { Firing = { MaxRange = 100 } },
+		Events = {},
+	})
+
+	env.uiState.controls.AmbientEnabledToggle:Set(true)
+	env.uiState.controls.FullbrightToggle:Set(true)
+	env.uiState.controls.NoFogToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
 
 	-- Trigger fullCleanup()
 	env.uiState.controls["Delete GUI (Full Cleanup)"].Callback()
 
 	assertEq(env.uiState.screenGui.Parent, nil, "UIScreenGui destroyed")
 	assertEq(env.uiState.fovGui.Parent, nil, "FovScreenGui destroyed")
+	assertEq(env.uiState.visualsGui.Parent, nil, "VisualsScreenGui destroyed")
+	assertEq(env.uiState.espGui.Parent, nil, "EspScreenGui destroyed")
+	assertEq(Workspace:FindFirstChild("BR_Footstep"), nil, "All BR_Footstep parts destroyed on cleanup")
 	assertEq(env.uiState.notifGui.Parent, nil, "NotifScreenGui destroyed")
+	assertEq(Workspace:FindFirstChild("BR_TracerAnchor"), nil, "All Bullet Tracers cleaned up on fullCleanup")
+	assertEq(hb12._mockModule.SetPoints, origHb12, "Hitbox.SetPoints restored on cleanup")
 	assertEq(env.bulletHandlerMod._mockModule.Fire, env.origBulletFire, "BulletHandler.Fire restored on cleanup")
+	assertEq(env.movementHandler.Enabled, true, "MovementHandler restored on cleanup")
+	assertEq(env.ragdollClient.Enabled, true, "RagdollClient restored on cleanup")
+	assertEq(env.flashbangCore.Enabled, true, "FlashbangCore restored on cleanup")
+	assertEq(env.char:GetAttribute("OverWeightCapacity"), 4, "OverWeightCapacity restored on cleanup")
+	assertEq(env.char:GetAttribute("NoJumpCooldown"), nil, "NoJumpCooldown restored on cleanup")
+	assertNear(env.hrp.Position.Y, preUndergroundY, 0.01, "Underground surface Y restored on cleanup")
+	assertEq(env.storageBackpack.ChildAdded.CountConnected(), 0, "Backpack.ChildAdded disconnected on cleanup")
 	assertEq(env.hum.WalkSpeed, 16, "WalkSpeed reset to 16")
 	assertEq(p.HoldDuration, 0.8, "Prompt HoldDuration restored")
 	assertEq(env.judgeSettings._mockModule.Spread, 3.2, "GunCache Spread restored")
@@ -2228,6 +2720,13 @@ do
 	assertEq(env.hum.PlatformStand, false, "PlatformStand reset")
 	assertEq(env.hrp.CanCollide, true, "Noclip CanCollide restored")
 	assertEq(env.lightingSvc.GlobalShadows, true, "FPS Booster GlobalShadows restored on cleanup")
+	assertEq(env.lightingSvc.Ambient.R, 40, "Lighting.Ambient restored on cleanup")
+	assertEq(env.lightingSvc.Brightness, 1, "Lighting.Brightness restored on cleanup")
+	assertEq(env.lightingSvc.ClockTime, 0, "Lighting.ClockTime restored on cleanup")
+	assertEq(env.lightingSvc.FogEnd, 250, "Lighting.FogEnd restored on cleanup")
+	assertNear(env.atmosphere.Density, 0.45, 0.001, "Atmosphere.Density restored on cleanup")
+	assertNear(env.atmosphere.Glare, 0.2, 0.001, "Atmosphere.Glare restored on cleanup")
+	assertNear(env.atmosphere.Haze, 2.5, 0.001, "Atmosphere.Haze restored on cleanup")
 	assertNear(snowCleanupPart.Transparency, 0.3, 0.001, "FPS Clutter Transparency restored on cleanup")
 
 	local activeHl = 0
@@ -2255,6 +2754,672 @@ do
 
 	env.stepTasks(3)
 	assertEq(#env.spawned, 0, "All background loops exited cleanly")
+end
+
+-- Suite 13: Player -> Helper (Better Movement, Auto Equip Gear, Auto Open/Bash Doors, Reset Character)
+do
+	local env = resetWorldAndRun()
+	local mk = env.makeInstance
+
+	-- 1. Better Movement disables/restores MovementHandler
+	assertEq(env.movementHandler.Enabled, true, "MovementHandler starts Enabled")
+	env.uiState.controls.BetterMovementToggle:Set(true)
+	assertEq(env.movementHandler.Enabled, false, "Better Movement disabled MovementHandler")
+	env.uiState.controls.BetterMovementToggle:Set(false)
+	assertEq(env.movementHandler.Enabled, true, "Turning Better Movement OFF restored MovementHandler")
+
+	-- 2. Auto Equip Gear fills empty slots only and respects Cooldown
+	local equippedArmor = mk("Folder", "OldVest", env.equippedGear)
+	equippedArmor:SetAttribute("Type", "Armor")
+	local bpVest = mk("Model", "TacticalVest", env.storageBackpack)
+	local bpHelmet = mk("Model", "CombatHelmet", env.storageBackpack)
+
+	env.uiState.controls.AutoEquipGearToggle:Set(true)
+	assertEq(#env.equipGearCalls, 1, "Equipped empty Helmet slot only (skipped occupied Armor slot)")
+	assertEq(env.equipGearCalls[1], bpHelmet, "EquipGear fired with CombatHelmet")
+	assertTrue(bpVest ~= nil, "TacticalVest kept untouched")
+
+	env.equippedGear:SetAttribute("Cooldown", true)
+	mk("Model", "GasMask", env.storageBackpack)
+	assertEq(#env.equipGearCalls, 1, "Skipped Auto Equip Gear while EquippedGear.Cooldown=true")
+	env.equippedGear:SetAttribute("Cooldown", nil)
+	env.uiState.controls.AutoEquipGearToggle:Set(false)
+
+	-- 3. Auto Open/Bash Doors (locked -> Bash, unlocked -> OpenDoor prompt)
+	local lockedDoor = mk("Model", "LockedDoor", Workspace)
+	env.addTag(lockedDoor, "Doors")
+	lockedDoor:SetAttribute("Locked", true)
+	local ldPrimary = mk("Part", "DoorPart", lockedDoor)
+	ldPrimary.CFrame = CFrame.new(0, 3, -4)
+	lockedDoor.PrimaryPart = ldPrimary
+
+	local openDoor = mk("Model", "UnlockedDoor", Workspace)
+	env.addTag(openDoor, "Doors")
+	openDoor:SetAttribute("Locked", false)
+	local odPrimary = mk("Part", "DoorPart", openDoor)
+	odPrimary.CFrame = CFrame.new(3, 3, -3)
+	openDoor.PrimaryPart = odPrimary
+	local shadowedPrompt = mk("ProximityPrompt", "OpenDoor", odPrimary)
+	shadowedPrompt.Enabled = false
+	local activePrompt = mk("ProximityPrompt", "OpenDoor", odPrimary)
+	activePrompt.Enabled = true
+
+	env.uiState.controls.AutoDoorsToggle:Set(true)
+	assertEq(#env.bashCalls, 1, "Auto Doors bashed locked door")
+	assertEq(env.bashCalls[1].door, lockedDoor, "Bash targeted LockedDoor")
+	assertEq(type(env.bashCalls[1].dir), "boolean", "Bash passed boolean direction flag")
+	assertEq(#env.firedPrompts, 1, "Auto Doors triggered unlocked OpenDoor prompt")
+	assertEq(env.firedPrompts[1], activePrompt, "Selected Enabled=true OpenDoor prompt (no shadowing)")
+
+	-- 4. Reset Character
+	env.uiState.controls["Reset Character"].Callback()
+	assertEq(env.hum.Health, 0, "Reset Character zeroed Humanoid.Health")
+end
+
+-- Suite 14: Player -> Blatant (Gun Kill Aura & Bidirectional UI Sync)
+do
+	local env = resetWorldAndRun()
+	local mk = env.makeInstance
+
+	-- Sync checks between Player -> Blatant/Helper and Movement sub-tab
+	env.uiState.controls.PlayerFlyToggle:Set(true)
+	assertEq(env.uiState.controls.FlyToggle.Value, true, "PlayerFlyToggle synced FlyToggle ON")
+	env.userInputSvc.InputBegan:Fire({ KeyCode = Enum.KeyCode.Y }, false)
+	assertEq(env.uiState.controls.PlayerFlyToggle.Value, false, "Hotkey Y synced PlayerFlyToggle OFF")
+
+	env.uiState.controls.PlayerNoclipToggle:Set(true)
+	assertEq(env.uiState.controls.NoclipToggle.Value, true, "PlayerNoclipToggle synced NoclipToggle ON")
+	env.uiState.controls.PlayerInfiniteStaminaToggle:Set(true)
+	assertEq(env.uiState.controls.InfiniteStaminaToggle.Value, true, "PlayerInfiniteStaminaToggle synced InfiniteStaminaToggle ON")
+
+	-- Gun Kill Aura (requires gun equipped with Magazine > 0, respects whitelist/team/co-op)
+	local gunTool = mk("Tool", "JUDGE", env.char)
+	local gunStatus = mk("Folder", "GunStatus", gunTool)
+	gunStatus:SetAttribute("Magazine", 8)
+	gunStatus:SetAttribute("Mode", "Semi")
+	gunStatus:SetAttribute("FireRate", 0.1)
+
+	local _, _, wlHead = env.addMockPlayer("FriendTarget", 301, Vector3.new(0, 3, -10))
+	env.uiState.controls.WhitelistPlayersDropdown:Set("FriendTarget")
+	local _, _, hostileHead = spawnZombie(env, "HostileGhoul", Vector3.new(0, 3, -15), 100)
+
+	env.uiState.controls.GunKillAuraToggle:Set(true)
+	env.advanceClock(1)
+	env.stepTasks(1)
+	assertEq(#env.gunShootCalls, 1, "Gun Kill Aura fired GunStorage.Events.Shoot")
+	assertEq(#env.gunHitCalls, 1, "Gun Kill Aura fired GunStorage.Events.Hit")
+	assertEq(env.gunShootCalls[1].bulletId, env.gunHitCalls[1].bulletId, "Shoot and Hit shared matching bulletId")
+	assertEq(env.gunHitCalls[1].part, hostileHead, "Gun Kill Aura hit HostileGhoul.Head and skipped whitelisted FriendTarget")
+	assertTrue(wlHead ~= nil, "FriendTarget reference valid")
+
+	-- Magazine == 0 stops Gun Kill Aura
+	gunStatus:SetAttribute("Magazine", 0)
+	env.advanceClock(1)
+	env.stepTasks(1)
+	assertEq(#env.gunShootCalls, 1, "Gun Kill Aura did not shoot with empty Magazine=0")
+end
+
+-- Suite 15: Player -> Removals (All 9 Toggles, Isolated Fall Damage & UsingItem Preservation)
+do
+	local env = resetWorldAndRun()
+	local mk = env.makeInstance
+	_G.CharacterStates = {
+		Ragdolled = true,
+		OverWeightCapacity = 3,
+		Downed = true,
+		Blocking = true,
+		ServerBlocking = true,
+		UsingItem = true,
+		AutoRotate = false,
+	}
+
+	-- 1. No Fall Damage ISOLATED (RagdollClient stays Enabled while velocity clamps & FallNegate fires)
+	local pad = mk("Part", "SafePad", Workspace)
+	env.addTag(pad, "FallNegate")
+	env.hum:ChangeState(Enum.HumanoidStateType.Freefall)
+	env.hrp.AssemblyLinearVelocity = Vector3.new(2, -160, 0)
+	env.char:SetAttribute("CS", true)
+	env.uiState.controls.NoFallDamageToggle:Set(true)
+	env.runSvc.Stepped:Fire(0.016)
+	assertEq(env.ragdollClient.Enabled, true, "Isolated No Fall Damage keeps RagdollClient enabled")
+	assertEq(env.hrp.AssemblyLinearVelocity.Y, -95, "No Fall Damage clamped Y velocity to -95")
+	assertEq(#env.negateCalls, 1, "No Fall Damage fired Events.Player.Negate for FallNegate part")
+	assertEq(env.char:GetAttribute("CS"), false, "Cleared CS stun attribute")
+
+	-- 2. No Ragdoll
+	local bf = mk("BodyForce", "BodyForce", env.hrp)
+	env.char:SetAttribute("InPhysics", true)
+	env.hum:ChangeState(Enum.HumanoidStateType.Physics)
+	env.uiState.controls.NoRagdollToggle:Set(true)
+	env.runSvc.Stepped:Fire(0.016)
+	assertEq(env.ragdollClient.Enabled, false, "No Ragdoll disabled RagdollClient")
+	assertEq(env.hum:GetStateEnabled(Enum.HumanoidStateType.Physics), false, "Physics state disabled")
+	assertEq(env.hrp:FindFirstChild("BodyForce"), nil, "Destroyed BodyForce in HRP")
+	assertEq(env.char:GetAttribute("InPhysics"), false, "Cleared InPhysics attribute")
+	assertEq(_G.CharacterStates.Ragdolled, false, "Cleared CharacterStates.Ragdolled")
+	assertEq(env.hum:GetState(), Enum.HumanoidStateType.GettingUp, "Transitioned Physics -> GettingUp")
+	assertTrue(bf ~= nil, "BodyForce ref checked")
+
+	-- 3. No Weight
+	env.char:SetAttribute("OverWeightCapacity", 4)
+	env.uiState.controls.NoWeightToggle:Set(true)
+	env.runSvc.Stepped:Fire(0.016)
+	assertEq(env.char:GetAttribute("OverWeightCapacity"), 0, "Zeroed OverWeightCapacity attribute")
+	assertEq(_G.CharacterStates.OverWeightCapacity, 0, "Zeroed CharacterStates.OverWeightCapacity")
+	env.uiState.controls.NoWeightToggle:Set(false)
+	assertEq(env.char:GetAttribute("OverWeightCapacity"), 4, "Restored OverWeightCapacity when OFF")
+
+	-- 4. No Downed
+	env.char:SetAttribute("Downed", true)
+	env.downedFrame.Visible = true
+	env.downedEq.Enabled = true
+	env.uiState.controls.NoDownedToggle:Set(true)
+	assertEq(env.char:GetAttribute("Downed"), false, "Cleared Downed attribute")
+	assertEq(_G.CharacterStates.Downed, false, "Cleared CharacterStates.Downed")
+	assertEq(env.downedFrame.Visible, false, "Hid DownedFrame")
+	assertEq(env.downedEq.Enabled, false, "Disabled DownedEq")
+
+	-- 5. No Flashbangs
+	env.flashOverlay.BackgroundTransparency = 0
+	env.blindOverlay.BackgroundTransparency = 0
+	env.psFlash.BackgroundTransparency = 0.2
+	mk("Frame", "Glare", env.flashbangGui)
+	env.flashBlur.Size = 15
+	env.blur2.Size = 20
+	env.flashCC.Contrast = 5
+	env.soundEq.Enabled = true
+	env.flashSound:Play()
+	env.ringingSound:Play()
+	env.uiState.controls.NoFlashbangsToggle:Set(true)
+	assertEq(env.flashbangCore.Enabled, false, "Disabled FlashbangCore")
+	assertEq(env.flashOverlay.BackgroundTransparency, 1, "Cleared Flashbang.Flash")
+	assertEq(env.blindOverlay.BackgroundTransparency, 1, "Cleared Flashbang.Blind")
+	assertEq(env.psFlash.BackgroundTransparency, 1, "Cleared OverScreenEffects.Flash")
+	assertEq(env.flashbangGui:FindFirstChild("Glare"), nil, "Destroyed Glare frame")
+	assertEq(env.flashBlur.Size, 0, "Reset FlashBlur")
+	assertEq(env.blur2.Size, 0, "Reset Blur2")
+	assertEq(env.flashCC.Contrast, 0, "Reset FlashCC Contrast")
+	assertEq(env.soundEq.Enabled, false, "Disabled SoundService Eq")
+	assertEq(env.flashSound.IsPlaying, false, "Stopped Flash sound")
+	assertEq(env.ringingSound.IsPlaying, false, "Stopped Ringing sound")
+
+	-- 6. No Jump Cooldown
+	env.hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+	env.uiState.controls.NoJumpCooldownToggle:Set(true)
+	assertEq(env.char:GetAttribute("NoJumpCooldown"), true, "Set NoJumpCooldown=true")
+	assertEq(env.hum:GetStateEnabled(Enum.HumanoidStateType.Jumping), true, "Re-enabled Jumping state")
+
+	-- 7 & 8. No Block Slowdown & No Item Use Slowdown (MUST preserve Character:GetAttribute("UsingItem"))
+	env.char:SetAttribute("UsingItem", true)
+	env.hum.WalkSpeed = 7
+	env.hum.JumpPower = 0
+	env.uiState.controls.NoBlockSlowdownToggle:Set(true)
+	env.uiState.controls.NoItemUseSlowdownToggle:Set(true)
+	assertEq(_G.CharacterStates.Blocking, false, "Cleared CharacterStates.Blocking")
+	assertEq(_G.CharacterStates.ServerBlocking, false, "Cleared CharacterStates.ServerBlocking")
+	assertEq(_G.CharacterStates.UsingItem, false, "Cleared CharacterStates.UsingItem")
+	assertEq(env.char:GetAttribute("UsingItem"), true, "Preserved Character:GetAttribute('UsingItem') for QuickUseConsume")
+	assertEq(env.hum.WalkSpeed, 16, "Restored WalkSpeed from slowdown 7 to 16")
+	assertEq(env.hum.JumpPower, 50, "Restored JumpPower from 0 to 50")
+
+	-- 9. Character Rotate
+	env.hum.AutoRotate = false
+	env.char:SetAttribute("AutoRotate", false)
+	env.char:SetAttribute("RotateChar", true)
+	env.uiState.controls.CharacterRotateToggle:Set(true)
+	assertEq(env.hum.AutoRotate, true, "Forced Humanoid.AutoRotate=true")
+	assertEq(env.char:GetAttribute("AutoRotate"), true, "Forced AutoRotate attribute true")
+	assertEq(env.char:GetAttribute("RotateChar"), false, "Cleared RotateChar attribute")
+	assertEq(_G.CharacterStates.AutoRotate, true, "Forced CharacterStates.AutoRotate=true")
+	_G.CharacterStates = nil
+end
+
+-- Suite 16: Player -> Underground (Depth Drop, Y-Lock + Noclip, Live Depth Slider & Surface Restore)
+do
+	local env = resetWorldAndRun()
+	local startY = env.hrp.Position.Y
+	assertEq(env.uiState.controls.UndergroundDepthSlider:Get(), 7, "UndergroundDepth defaults to 7")
+	assertEq(env.hrp.CanCollide, true, "HRP CanCollide starts true")
+
+	env.uiState.controls.UndergroundToggle:Set(true)
+	assertNear(env.hrp.Position.Y, startY - 7, 0.01, "Dropped HRP by UndergroundDepth=7")
+	assertEq(env.hrp.CanCollide, false, "Underground applied noclip to HRP")
+
+	-- Simulate falling velocity drift + horizontal move -> Stepped re-locks Y & zeroes Y velocity
+	env.hrp.CFrame = CFrame.new(10, startY - 20, -5)
+	env.hrp.AssemblyLinearVelocity = Vector3.new(4, -50, 1)
+	env.runSvc.Stepped:Fire(0.016)
+	assertNear(env.hrp.Position.Y, startY - 7, 0.01, "Stepped locked Underground Y position")
+	assertEq(env.hrp.Position.X, 10, "Underground preserved horizontal X movement")
+	assertEq(env.hrp.AssemblyLinearVelocity.Y, 0, "Underground zeroed vertical velocity (no void fall)")
+
+	-- Adjust depth slider live
+	env.uiState.controls.UndergroundDepthSlider:Set(12)
+	assertNear(env.hrp.Position.Y, startY - 12, 0.01, "Live depth slider updated Y to -12")
+
+	-- Turn OFF -> returns to surface & restores CanCollide
+	env.uiState.controls.UndergroundToggle:Set(false)
+	assertNear(env.hrp.Position.Y, startY, 0.01, "Restored HRP to surface Y when Underground OFF")
+	assertEq(env.hrp.CanCollide, true, "Restored HRP CanCollide when Underground OFF")
+end
+
+-- Suite 17: AddColorPicker (Presets, Custom Hex, JSON Persistence & Zero UIGradient)
+do
+	local sharedFiles = {}
+	local env = resetWorldAndRun({ mockFiles = sharedFiles })
+	local cp = env.uiState.controls.ChamsFillColorPicker
+	assertTrue(cp ~= nil, "ChamsFillColorPicker exists")
+	assertEq(cp:Get(), "#7B6BFF", "Default color picker value #7B6BFF")
+
+	-- Open tray, click a preset (#0096DC = Preset_8), and test custom Hex via FocusLost
+	cp.Swatch.MouseButton1Click:Fire()
+	assertEq(cp.Tray.Visible, true, "ColorTray opened on swatch click")
+	local preset8 = cp.Tray:FindFirstChild("Preset_8")
+	assertTrue(preset8 ~= nil, "Preset_8 swatch exists")
+	preset8.MouseButton1Click:Fire()
+	assertEq(cp:Get(), "#0096DC", "Preset swatch updated hex to #0096DC")
+
+	cp.HexInput.Text = "  #11aaff  "
+	cp.HexInput.FocusLost:Fire()
+	assertEq(cp:Get(), "#11AAFF", "FocusLost normalized hex to #11AAFF")
+	assertEq(cp.Color.R, 17, "Parsed R=17")
+	assertEq(cp.Color.G, 170, "Parsed G=170")
+	assertEq(cp.Color.B, 255, "Parsed B=255")
+
+	-- Reload from JSON config
+	local env2 = resetWorldAndRun({ mockFiles = sharedFiles })
+	assertEq(env2.uiState.controls.ChamsFillColorPicker:Get(), "#11AAFF", "Reloaded custom Hex color from MainConfig.json")
+end
+
+-- Suite 18: Combat -> Gun Mods (Instant Bullets, No Recoil + Reduction %, No Reload/Aiming Slowdown)
+do
+	local env = resetWorldAndRun()
+	_G.CharacterStates = {
+		ReloadingMovementSpeed = 0.4,
+		OverrideReloadingMovementSpeed = 0.3,
+		CanSprintReload = false,
+		AimingMovementSpeed = 0.5,
+	}
+
+	-- 1. Instant Bullets (non-mutating Velocity=100000 & Gravity=0)
+	local origFiring = { Velocity = 450, Gravity = -25, MaxRange = 300 }
+	local origConfig = {
+		Player = env.localPlayer,
+		Settings = { Firing = origFiring },
+		Events = {},
+	}
+	env.uiState.controls.InstantBulletsToggle:Set(true)
+	env.bulletHandlerMod._mockModule:Fire(Vector3.new(0, 5, 0), Vector3.new(0, 0, -1), 1, 501, origConfig)
+	assertEq(#env.bulletFireCalls, 1, "BulletHandler.Fire invoked")
+	local sentFiring = env.bulletFireCalls[1].config.Settings.Firing
+	assertEq(sentFiring.Velocity, 100000, "Instant Bullets injected Velocity=100000")
+	assertEq(sentFiring.Gravity, 0, "Instant Bullets injected Gravity=0")
+	assertEq(origFiring.Velocity, 450, "Caller original Velocity untouched")
+	assertEq(origFiring.Gravity, -25, "Caller original Gravity untouched")
+
+	-- 2. No Recoil + Recoil Reduction 100% -> 50% -> OFF restore
+	env.uiState.controls.NoRecoilToggle:Set(true)
+	assertEq(env.judgeSettings._mockModule.Recoil, 0, "No Recoil 100% zeroed GunCache Recoil")
+	assertEq(env.judgeSettings._mockModule.CameraShake, 0, "No Recoil 100% zeroed CameraShake")
+	assertEq(env.judgeSettings._mockModule.RecoilProfile.Vertical, 0, "No Recoil 100% zeroed nested RecoilProfile.Vertical")
+	assertEq(env.judgeSettings._mockModule.Spread, 3.2, "No Recoil preserved Spread")
+	assertEq(env.judgeSettings._mockModule.Damage, 45, "No Recoil preserved Damage")
+
+	env.uiState.controls.RecoilReductionSlider:Set(50)
+	assertNear(env.judgeSettings._mockModule.Recoil, 1.2, 0.001, "Recoil Reduction 50% scaled 2.4 -> 1.2")
+	assertNear(env.judgeSettings._mockModule.RecoilProfile.Vertical, 0.75, 0.001, "Recoil Reduction 50% scaled nested 1.5 -> 0.75")
+
+	env.uiState.controls.NoRecoilToggle:Set(false)
+	assertNear(env.judgeSettings._mockModule.Recoil, 2.4, 0.001, "Restored Recoil 2.4 when No Recoil OFF")
+	assertNear(env.judgeSettings._mockModule.RecoilProfile.Vertical, 1.5, 0.001, "Restored RecoilProfile.Vertical 1.5 when No Recoil OFF")
+
+	-- 3. No Reload Slowdown & No Aiming Slowdown
+	env.char:SetAttribute("ReloadingMovementSpeed", 0.4)
+	env.char:SetAttribute("AimingMovementSpeed", 0.5)
+	env.hum.JumpPower = 30
+	env.uiState.controls.NoReloadSlowdownToggle:Set(true)
+	env.uiState.controls.NoAimingSlowdownToggle:Set(true)
+	assertEq(env.char:GetAttribute("ReloadingMovementSpeed"), nil, "Cleared ReloadingMovementSpeed attr")
+	assertEq(_G.CharacterStates.ReloadingMovementSpeed, nil, "Cleared CharacterStates.ReloadingMovementSpeed")
+	assertEq(_G.CharacterStates.OverrideReloadingMovementSpeed, nil, "Cleared CharacterStates.OverrideReloadingMovementSpeed")
+	assertEq(_G.CharacterStates.CanSprintReload, true, "Set CharacterStates.CanSprintReload=true")
+	assertEq(env.char:GetAttribute("AimingMovementSpeed"), nil, "Cleared AimingMovementSpeed attr")
+	assertEq(_G.CharacterStates.AimingMovementSpeed, nil, "Cleared CharacterStates.AimingMovementSpeed")
+	assertEq(env.hum.JumpPower, 50, "Restored JumpPower from ADS 30 to 50")
+	_G.CharacterStates = nil
+end
+
+-- Suite 19: Visuals -> ESP (Chams <= 25 Shared Quota, Thermal AlwaysOnTop, Inline Tags/Dist, Multi-Segment Healthbar, SafeZone Player Visibility)
+do
+	local env = resetWorldAndRun()
+	local mk = env.makeInstance
+	local u = env.uiState.controls
+
+	-- Setup players: HostilePlayer (HP 70, holding JUDGE), FriendPlayer (friend + same Team + ProtectFromPlayers, unarmed),
+	-- SafeZoneEnemy (ProtectFromPlayers + RushPVE), TeamPlayer (same team, non-friend -> excluded), ProtectedNpc & DeadNpc (excluded), ValidNpc
+	local _, hostileMdl = env.addMockPlayer("HostilePlayer", 701, Vector3.new(0, 3, -15), { hp = 70, maxHp = 100 })
+	local gunTool = mk("Tool", "JUDGE", hostileMdl)
+	mk("Folder", "GunStatus", gunTool)
+
+	env.localPlayer.Team = "Alpha"
+	env.char:SetAttribute("RushPVE", true)
+	env.setFriend(702, true)
+	local _, friendMdl = env.addMockPlayer("FriendPlayer", 702, Vector3.new(2, 3, -18), { team = "Alpha" })
+	friendMdl:SetAttribute("ProtectFromPlayers", true)
+
+	local _, safeEnemyMdl = env.addMockPlayer("SafeZoneEnemy", 704, Vector3.new(-4, 3, -20))
+	safeEnemyMdl:SetAttribute("ProtectFromPlayers", true)
+	safeEnemyMdl:SetAttribute("RushPVE", true)
+
+	local _, teamMdl = env.addMockPlayer("TeamPlayer", 703, Vector3.new(-2, 3, -18), { team = "Alpha" })
+
+	local npcMdl = spawnZombie(env, "Nightbound Wraith", Vector3.new(4, 3, -22), 100)
+	local protNpc = spawnZombie(env, "SafeNpc", Vector3.new(6, 3, -22), 100)
+	protNpc:SetAttribute("ProtectFromPlayers", true)
+	local deadAttrNpc, deadAttrHum = spawnZombie(env, "DeadAttrNpc", Vector3.new(8, 3, -22), 100)
+	deadAttrHum:SetAttribute("Died", true)
+
+	u.AdvEspEnabledToggle:Set(true)
+	u.AdvEspTeamCheckToggle:Set(true)
+	u.FriendCheckToggle:Set(true)
+	u.NpcEspEnabledToggle:Set(true)
+	u.ChamsEnabledToggle:Set(true)
+	u.NpcChamsToggle:Set(true)
+	u.BoxesFullToggle:Set(true)
+	u.BoxesGradientToggle:Set(true)
+	u.HealthbarEnabledToggle:Set(true)
+	u.HealthTextToggle:Set(true)
+	u.HealthbarGradientToggle:Set(true)
+	u.WeaponsTextToggle:Set(true)
+	u.DistanceCheckToggle:Set(true)
+	u.DistancePosDropdown:Set({ "Top" })
+	u.NamesEnabledToggle:Set(true)
+	u.SkeletonEspToggle:Set(true)
+	u.SkeletonNpcToggle:Set(true)
+
+	-- Add 26 loot containers to ensure global Highlight quota stays strictly <= 25
+	for i = 1, 26 do
+		local bag = mk("Model", "LootBag_" .. i, env.lootFolder)
+		env.addTag(bag, "Loot")
+		local bp = mk("Part", "Part", bag)
+		bp.Position = Vector3.new(0, 3, -30 - i)
+		bag.PrimaryPart = bp
+		mk("ProximityPrompt", "OpenLootTable", bp).Enabled = true
+	end
+	u.EspMasterToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
+
+	local activeHl = 0
+	for _, hl in ipairs(createdHighlights) do
+		if hl.Parent ~= nil then activeHl = activeHl + 1 end
+	end
+	assertTrue(activeHl <= 25, "Global Highlight budget strictly <= 25 across Chams + NPC + World ESP")
+
+	-- Verify Chams applied to HostilePlayer, FriendPlayer, SafeZoneEnemy, ValidNpc, and excluded TeamPlayer/ProtectedNpc/DeadNpc
+	local hostHl = hostileMdl:FindFirstChild("BR_Highlight")
+	assertTrue(hostHl ~= nil, "HostilePlayer got Chams Highlight")
+	u.ChamsThermalToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	hostHl = hostileMdl:FindFirstChild("BR_Highlight")
+	assertNear(hostHl.FillTransparency, 0.05, 0.01, "ChamsThermal set solid FillTransparency=0.05")
+	assertEq(hostHl.DepthMode, "AlwaysOnTop", "Chams Highlight uses AlwaysOnTop")
+	assertEq(hostHl.FillColor.R, 123, "ChamsThermal uses Chams Fill Color R (#7B6BFF)")
+	assertEq(hostHl.FillColor.B, 255, "ChamsThermal uses Chams Fill Color B (#7B6BFF)")
+
+	local friendHl = friendMdl:FindFirstChild("BR_Highlight")
+	assertTrue(friendHl ~= nil, "FriendPlayer got Chams Highlight despite same Team + ProtectFromPlayers")
+	assertEq(friendHl.FillColor.R, 123, "FriendPlayer Chams keeps Chams Fill Color (not overwritten green)")
+	assertEq(friendHl.FillColor.B, 255, "FriendPlayer Chams Fill B=255")
+	assertTrue(safeEnemyMdl:FindFirstChild("BR_Highlight") ~= nil, "SafeZoneEnemy player stays visible despite ProtectFromPlayers/RushPVE")
+	assertTrue(npcMdl:FindFirstChild("BR_Highlight") ~= nil, "Valid NPC got NPC Chams Highlight")
+	assertEq(teamMdl:FindFirstChild("BR_Highlight"), nil, "TeamCheck excluded non-friend TeamPlayer from Chams")
+	assertEq(protNpc:FindFirstChild("BR_Highlight"), nil, "HeatVision ProtectFromPlayers still excluded SafeNpc")
+	assertEq(deadAttrNpc:FindFirstChild("BR_Highlight"), nil, "HeatVision Died attr excluded DeadAttrNpc")
+
+	-- Verify 2D EspGui elements rendered for HostilePlayer + FriendPlayer + SafeZoneEnemy + ValidNPC (4 visible)
+	local espGui = env.uiState.espGui
+	assertTrue(espGui ~= nil, "BlackoutRevivalEspUI created")
+	local visibleTargets = 0
+	local sawHostileInline = false
+	local sawFriendInline = false
+	local sawSafeEnemyTag = false
+	local sawJudgeWeapon = false
+	local sawHp70Green = false
+	local sawGradientSlices = false
+	local sawUnarmedHidden = false
+	local sawSkeletonBone = false
+	for _, entry in ipairs(espGui:GetChildren()) do
+		if entry.Name == "BR_EspTarget" and entry.Visible then
+			visibleTargets = visibleTargets + 1
+			local nameLbl = entry:FindFirstChild("NameLbl")
+			local wepLbl = entry:FindFirstChild("WeaponLbl")
+			local distLbl = entry:FindFirstChild("DistLbl")
+			local hpText = entry:FindFirstChild("HpText")
+			if string.find(nameLbl.Text, "#FF4444", 1, true) and string.find(nameLbl.Text, "(E)", 1, true) and string.find(nameLbl.Text, "HostilePlayer", 1, true) and string.find(nameLbl.Text, "[15]", 1, true) then
+				sawHostileInline = true
+				assertEq(distLbl.Visible, false, "Inline Top Distance hides separate DistLbl")
+				assertEq(nameLbl.RichText, true, "NameLbl uses RichText")
+				assertEq(nameLbl.TextStrokeTransparency, 0, "NameLbl uses full black outline")
+			end
+			if string.find(nameLbl.Text, "#22FF22", 1, true) and string.find(nameLbl.Text, "(F)", 1, true) and string.find(nameLbl.Text, "FriendPlayer", 1, true) and string.find(nameLbl.Text, "[18]", 1, true) then
+				sawFriendInline = true
+				if not wepLbl.Visible then sawUnarmedHidden = true end
+			end
+			if string.find(nameLbl.Text, "(E)", 1, true) and string.find(nameLbl.Text, "SafeZoneEnemy", 1, true) then
+				sawSafeEnemyTag = true
+			end
+			if wepLbl.Visible and wepLbl.Text == "JUDGE" then sawJudgeWeapon = true end
+			if hpText.Visible and hpText.Text == "70" and hpText.TextColor3.G == 255 and hpText.TextColor3.R == 70 then
+				sawHp70Green = true
+				local seg1 = entry:FindFirstChild("HpSeg_1")
+				local seg8 = entry:FindFirstChild("HpSeg_8")
+				if seg1 and not seg1.Visible and seg8 and seg8.Visible and seg8.BackgroundColor3.R > 180 then
+					sawGradientSlices = true
+				end
+			end
+			if entry:FindFirstChild("Bone_1").Visible then sawSkeletonBone = true end
+			assertEq(entry:FindFirstChild("BoxTop").Visible, true, "Boxes Full rendered")
+		end
+	end
+	assertEq(visibleTargets, 4, "Rendered 2D ESP for HostilePlayer + FriendPlayer + SafeZoneEnemy + ValidNPC")
+	assertTrue(sawHostileInline, "HostilePlayer rendered inline (E) #FF4444 + Name + [15]")
+	assertTrue(sawFriendInline, "FriendPlayer rendered inline (F) #22FF22 + Name + [18]")
+	assertTrue(sawSafeEnemyTag, "SafeZoneEnemy rendered (E) tag")
+	assertTrue(sawJudgeWeapon, "Weapons Text displayed JUDGE")
+	assertTrue(sawUnarmedHidden, "Unarmed player hid WeaponLbl")
+	assertTrue(sawHp70Green, "HealthText displayed 70 in bright green")
+	assertTrue(sawGradientSlices, "Healthbar Gradient rendered 8-segment Blue->Red bar with missing HP clipped")
+	assertTrue(sawSkeletonBone, "Skeleton ESP rendered bone segments")
+
+	-- Verify EnemyColorPicker + Distance Position Bottom mode
+	u.EnemyColorPicker:Set("#FF00AA")
+	u.DistancePosDropdown:Set({ "Bottom" })
+	env.runSvc.RenderStepped:Fire(0.016)
+	local sawCustomEnemyHex = false
+	local sawBottomDist = false
+	for _, entry in ipairs(espGui:GetChildren()) do
+		if entry.Name == "BR_EspTarget" and entry.Visible then
+			local nameLbl = entry:FindFirstChild("NameLbl")
+			local distLbl = entry:FindFirstChild("DistLbl")
+			if string.find(nameLbl.Text, "HostilePlayer", 1, true) then
+				if string.find(nameLbl.Text, "#FF00AA", 1, true) and not string.find(nameLbl.Text, "[15]", 1, true) then
+					sawCustomEnemyHex = true
+				end
+				if distLbl.Visible and distLbl.Text == "[15]" then
+					sawBottomDist = true
+				end
+			end
+		end
+	end
+	assertTrue(sawCustomEnemyHex, "EnemyColorPicker updated (E) color and Bottom removed inline distance")
+	assertTrue(sawBottomDist, "DistancePos=Bottom showed [15] on DistLbl below feet")
+end
+
+-- Suite 20: Visuals -> Footsteps & Radar (Footstep Spawn/Fade/Cap<=40 & Direction ESP)
+do
+	local env = resetWorldAndRun()
+	local u = env.uiState.controls
+	env.localPlayer.Team = "Alpha"
+	local _, hostileMdl, _, hostileHrp = env.addMockPlayer("Runner", 801, Vector3.new(10, 3, -20))
+	local _, teamMdl, _, teamHrp = env.addMockPlayer("AllyRunner", 802, Vector3.new(-10, 3, -20), { team = "Alpha" })
+	local _, _, _, zHrp = spawnZombie(env, "CreepingWraith", Vector3.new(0, 3, -35), 100)
+
+	u.FootstepEspToggle:Set(true)
+	u.FootstepMaterialDropdown:Set({ "ForceField" })
+	u.FootstepFadeTimeSlider:Set(2.0)
+	u.DirectionEspToggle:Set(true)
+	u.DirectionTeamCheckToggle:Set(true)
+	u.DirectionDistColorsToggle:Set(true)
+	u.DirectionCloseDistSlider:Set(30)
+	u.DirectionMidDistSlider:Set(100)
+	u.DirectionFarDistSlider:Set(260)
+
+	-- First frame records LastPos; moving >= 2.5 studs spawns BR_Footstep parts
+	env.runSvc.RenderStepped:Fire(0.016)
+	hostileHrp.Position = Vector3.new(10, 3, -24)
+	teamHrp.Position = Vector3.new(-10, 3, -24)
+	zHrp.Position = Vector3.new(0, 3, -39)
+	env.runSvc.RenderStepped:Fire(0.016)
+
+	local fsCount = 0
+	local sampleFs = nil
+	for _, ch in ipairs(Workspace:GetChildren()) do
+		if ch.Name == "BR_Footstep" then
+			fsCount = fsCount + 1
+			sampleFs = ch
+		end
+	end
+	assertEq(fsCount, 2, "Spawned BR_Footstep for hostile player + NPC (skipped Team Ally)")
+	assertEq(sampleFs.Material, Enum.Material.ForceField, "Footstep used selected ForceField material")
+	assertNear(sampleFs.Transparency, 0.2, 0.01, "Initial footstep transparency 0.2")
+
+	-- Verify fade and expiry after FadeTime (2.0s)
+	env.advanceClock(1.0)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertTrue(sampleFs.Transparency > 0.5, "Footstep faded after 1.0s")
+	env.advanceClock(1.2)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(Workspace:FindFirstChild("BR_Footstep"), nil, "Expired Footstep destroyed after FadeTime")
+
+	-- Verify Direction ESP indicators & distance colors (Runner ~24m -> Close #FF4444, Wraith ~39m -> Mid #FFA500)
+	local dirCount = 0
+	local sawClose = false
+	local sawMid = false
+	for _, ch in ipairs(env.uiState.espGui:GetChildren()) do
+		if ch.Name == "BR_DirArrow" and ch.Visible then
+			dirCount = dirCount + 1
+			local arr = ch:FindFirstChild("Arrow")
+			if arr.BackgroundColor3.R == 255 and arr.BackgroundColor3.G == 68 then
+				sawClose = true
+			elseif arr.BackgroundColor3.R == 255 and arr.BackgroundColor3.G == 165 then
+				sawMid = true
+			end
+		end
+	end
+	assertEq(dirCount, 2, "Direction ESP showed 2 markers (Hostile + NPC, skipped Team Ally)")
+	assertTrue(sawClose, "Close target colored Close Color (#FF4444)")
+	assertTrue(sawMid, "Mid target colored Mid Color (#FFA500)")
+
+	-- Test Hide On Screen hides visible on-screen target Runner (at z=-24 directly ahead of camera)
+	u.DirectionHideOnScreenToggle:Set(true)
+	env.runSvc.RenderStepped:Fire(0.016)
+	local visibleAfterHide = 0
+	for _, ch in ipairs(env.uiState.espGui:GetChildren()) do
+		if ch.Name == "BR_DirArrow" and ch.Visible then
+			visibleAfterHide = visibleAfterHide + 1
+		end
+	end
+	assertEq(visibleAfterHide, 0, "DirectionHideOnScreen hid on-screen targets")
+	assertTrue(hostileMdl ~= nil and teamMdl ~= nil, "Target model references valid")
+end
+
+-- Suite 21: Visuals -> Ambient (Atmosphere Visuals + Camera Fullbright & No Fog + FPS Cooperation)
+do
+	local env = resetWorldAndRun()
+	local u = env.uiState.controls
+
+	-- 1. Atmosphere Visuals applies colors & sliders then cleanly restores on disable
+	u.AmbientColorPicker:Set("#3366FF")
+	u.AtmosphereColorPicker:Set("#FF8800")
+	u.AtmosphereDecayColorPicker:Set("#22AA44")
+	u.AtmosphereGlareSlider:Set(4.5)
+	u.AtmosphereHazeSlider:Set(3.2)
+	u.AtmosphereDensitySlider:Set(0.65)
+	u.AmbientEnabledToggle:Set(true)
+
+	assertEq(env.lightingSvc.Ambient.R, 51, "Ambient Color R=51 (#3366FF)")
+	assertEq(env.lightingSvc.Ambient.G, 102, "Ambient Color G=102")
+	assertEq(env.lightingSvc.Ambient.B, 255, "Ambient Color B=255")
+	assertEq(env.lightingSvc.OutdoorAmbient.R, 51, "OutdoorAmbient synced to Ambient Color")
+	assertEq(env.atmosphere.Color.R, 255, "Atmosphere Color R=255 (#FF8800)")
+	assertEq(env.atmosphere.Color.G, 136, "Atmosphere Color G=136")
+	assertEq(env.atmosphere.Decay.R, 34, "Atmosphere Decay R=34 (#22AA44)")
+	assertEq(env.atmosphere.Decay.G, 170, "Atmosphere Decay G=170")
+	assertNear(env.atmosphere.Glare, 4.5, 0.01, "Atmosphere Glare set to 4.5")
+	assertNear(env.atmosphere.Haze, 3.2, 0.01, "Atmosphere Haze set to 3.2")
+	assertNear(env.atmosphere.Density, 0.65, 0.01, "Atmosphere Density set to 0.65")
+
+	u.AmbientEnabledToggle:Set(false)
+	assertEq(env.lightingSvc.Ambient.R, 40, "Ambient R restored to 40")
+	assertEq(env.lightingSvc.OutdoorAmbient.G, 55, "OutdoorAmbient G restored to 55")
+	assertEq(env.atmosphere.Color.R, 199, "Atmosphere Color restored")
+	assertEq(env.atmosphere.Decay.R, 92, "Atmosphere Decay restored")
+	assertNear(env.atmosphere.Glare, 0.2, 0.01, "Atmosphere Glare restored to 0.2")
+	assertNear(env.atmosphere.Haze, 2.5, 0.01, "Atmosphere Haze restored to 2.5")
+	assertNear(env.atmosphere.Density, 0.45, 0.01, "Atmosphere Density restored to 0.45")
+
+	-- 2. Auto-creates BR_Atmosphere when none exists in Lighting and destroys it on disable
+	env.atmosphere:Destroy()
+	assertEq(env.lightingSvc:FindFirstChild("Atmosphere"), nil, "Existing Atmosphere removed for fallback test")
+	u.AmbientEnabledToggle:Set(true)
+	local managedAtmos = env.lightingSvc:FindFirstChild("BR_Atmosphere")
+	assertTrue(managedAtmos ~= nil, "Created BR_Atmosphere when Lighting has no Atmosphere")
+	assertNear(managedAtmos.Glare, 4.5, 0.01, "BR_Atmosphere inherited Glare=4.5")
+	u.AmbientEnabledToggle:Set(false)
+	assertEq(env.lightingSvc:FindFirstChild("BR_Atmosphere"), nil, "BR_Atmosphere destroyed on Ambient disable")
+
+	-- 3. Fullbright ON/OFF & FPS Booster GlobalShadows cooperation
+	u.FpsBoostToggle:Set(true)
+	assertEq(env.lightingSvc.GlobalShadows, false, "FPS Booster disabled GlobalShadows")
+	u.FullbrightToggle:Set(true)
+	assertEq(env.lightingSvc.Brightness, 2, "Fullbright set Brightness=2")
+	assertEq(env.lightingSvc.ClockTime, 14, "Fullbright set ClockTime=14")
+	assertEq(env.lightingSvc.Ambient.R, 178, "Fullbright brightened Ambient without AmbientEnabled")
+	u.FpsBoostToggle:Set(false)
+	assertEq(env.lightingSvc.GlobalShadows, false, "GlobalShadows stays false while Fullbright is active")
+	u.FullbrightToggle:Set(false)
+	assertEq(env.lightingSvc.GlobalShadows, true, "GlobalShadows restored to true once both Fullbright and FPS Booster are off")
+	assertEq(env.lightingSvc.Brightness, 1, "Brightness restored to 1")
+	assertEq(env.lightingSvc.ClockTime, 0, "ClockTime restored to 0")
+
+	-- 4. No Fog + Combined Ambient Enabled + RenderStepped override persistence
+	local newAtmos = env.makeInstance("Atmosphere", "Atmosphere", env.lightingSvc)
+	newAtmos.Density = 0.45
+	newAtmos.Haze = 2.5
+	u.NoFogToggle:Set(true)
+	assertEq(env.lightingSvc.FogStart, 100000, "No Fog set FogStart=100000")
+	assertEq(env.lightingSvc.FogEnd, 100000, "No Fog set FogEnd=100000")
+	assertEq(newAtmos.Density, 0, "No Fog zeroed Atmosphere.Density")
+	assertEq(newAtmos.Haze, 0, "No Fog zeroed Atmosphere.Haze when Ambient disabled")
+
+	-- Combine with Ambient Enabled -> No Fog keeps Density=0 while Ambient controls Glare/Ambient color
+	u.AmbientEnabledToggle:Set(true)
+	assertEq(newAtmos.Density, 0, "No Fog overrides Atmosphere.Density to 0 even when AmbientEnabled")
+	assertNear(newAtmos.Glare, 4.5, 0.01, "Ambient Glare stays active with No Fog")
+	assertEq(env.lightingSvc.Ambient.R, 51, "Ambient color takes precedence over Fullbright/default")
+
+	-- Simulate game resetting fog & ambient; RenderStepped re-enforces configured state
+	env.lightingSvc.FogEnd = 120
+	env.lightingSvc.Ambient = Color3.fromRGB(0, 0, 0)
+	env.runSvc.RenderStepped:Fire(0.016)
+	assertEq(env.lightingSvc.FogEnd, 100000, "RenderStepped re-applied No Fog after game override")
+	assertEq(env.lightingSvc.Ambient.R, 51, "RenderStepped re-applied Ambient Color after game override")
+
+	u.AmbientEnabledToggle:Set(false)
+	u.NoFogToggle:Set(false)
+	assertEq(env.lightingSvc.FogStart, 20, "FogStart restored to 20")
+	assertEq(env.lightingSvc.FogEnd, 250, "FogEnd restored to 250")
+	assertNear(newAtmos.Density, 0.45, 0.01, "Atmosphere.Density restored to 0.45")
 end
 
 os.clock = origClock

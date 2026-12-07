@@ -118,6 +118,20 @@
 
 ---
 
+## 12. Atribut `Character:GetAttribute("UsingItem")` vs `_G.CharacterStates.UsingItem` & Restore `LocalScript`
+
+- **Gejala**: Menghapus atribut `Character:GetAttribute("UsingItem")` untuk fitur `No Item Use Slowdown` membuat `_G.QuickUseConsume` di `Consumables` gagal mendeteksi selesainya animasi konsumsi item; atau membiarkan `MovementHandler`/`RagdollClient`/`FlashbangCore` tetap nonaktif setelah `fullCleanup()`.
+- **Akar Masalah**:
+  1. `StarterCharacterScripts.Consumables` (`lines 167–197`) menunggu `Character:GetAttribute("UsingItem")` untuk sinkronisasi quick-use, sementara pelambatan jalan (`WalkSpeed = 7`, `JumpPower = 0`) dikerjakan oleh `PlayerStatus` lewat **`_G.CharacterStates.UsingItem`**.
+  2. Mock `makeInstance` di harness offline tidak selalu memiliki `:FindFirstChildWhichIsA("BasePart")`, melainkan `:FindFirstChildOfClass("Part")`/`MeshPart` dan iterasi `:GetChildren()`.
+- **Solusi / Aturan Wajib**:
+  - Untuk `No Item Use Slowdown`, reset **`_G.CharacterStates.UsingItem = false`** saja dan **jangan** ubah atribut `Character:GetAttribute("UsingItem")`.
+  - Selalu simpan status asli `Enabled` setiap `LocalScript` game yang dimatikan (`MovementHandler`, `RagdollClient`, `FlashbangCore`) dan pulihkan di `AimSuite.restorePlayerFeatures()` pada `fullCleanup()`.
+  - Gunakan `PrimaryPart` → `FindFirstChildOfClass` → loop `GetChildren()` `IsA("BasePart")` daripada `:FindFirstChildWhichIsA` agar kompatibel dengan mock offline.
+- **Referensi Kode**: `AimSuite.stepPlayerRemovals`, `AimSuite.restorePlayerFeatures` di [Blackour_revival.lua](../Blackour_revival.lua) & [consumables.lua](./game-modules/raw/consumables.lua).
+
+---
+
 ## Template Entri Bug Baru
 
 Gunakan template ini saat mencatat bug atau kesalahan baru:
